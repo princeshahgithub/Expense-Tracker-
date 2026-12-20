@@ -478,7 +478,8 @@ function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function money(inr) {
 var c = RATES[state.currency];
-var v = inr * c.rate;
+var amount = Number(inr);
+var v = (isFinite(amount) ? amount : 0) * c.rate;
 return c.symbol + v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function fmtDate(iso) {
@@ -770,10 +771,10 @@ var oldTax = Math.round(Math.max(0, oldBasic * 1.04 - oldRebate));
 var newTax = Math.round(Math.max(0, newBasic * 1.04 - newRebate));
 return { gross: gross + capital, ded: ded, oldTaxable: oldTaxable, newTaxable: newTaxable, oldBasic: oldBasic, newBasic: newBasic, oldRebate: oldRebate, newRebate: newRebate, oldTax: oldTax, newTax: newTax, saving: Math.abs(oldTax - newTax), better: newTax <= oldTax ? "New Regime" : "Old Regime" };
 }
-function itrCard(title, total, dedLabel, ded, taxable, basic, rebate, cls) {
+function itrCard(title, total, dedLabel, ded, taxable, basic, rebate, cls, gross) {
 return "<div class=\"card\" style=\"background:#0e1c2c\"><div class=\"klabel\" style=\"color:#94a3b8;font-weight:700\">" + title + "</div>" +
 "<div class=\"kval " + cls + "\" style=\"font-size:28px;font-weight:800;margin:8px 0\">" + money(total) + "</div>" +
-"<p class=\"sub\" style=\"margin:4px 0\">Total Income: <strong style=\"color:#fff\">" + money(arguments[7]) + "</strong></p>" +
+"<p class=\"sub\" style=\"margin:4px 0\">Total Income: <strong style=\"color:#fff\">" + money(gross) + "</strong></p>" +
 "<p class=\"sub\" style=\"margin:4px 0\">" + dedLabel + " <strong style=\"color:#fff\">" + money(ded) + "</strong></p>" +
 "<p class=\"sub\" style=\"margin:4px 0\">Taxable Income: <strong style=\"color:#fff\">" + money(taxable) + "</strong></p>" +
 "<p class=\"sub\" style=\"margin:4px 0\">Basic Tax: <strong style=\"color:#fff\">" + money(basic) + "</strong></p>" +
