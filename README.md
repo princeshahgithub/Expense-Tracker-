@@ -4,6 +4,18 @@ EXPENSO is a personal expense tracker web app built for a DAIICT hackathon. It t
 
 Stack: Next.js 14, React 18, TypeScript, Tailwind CSS, Prisma on SQLite, NextAuth with credentials and optional Google sign-in, Chart.js.
 
+## Live demo
+
+Static sample-data demo: https://princeshahgithub.github.io/Expense-Tracker-/
+
+The demo recreates the original dark navy EXPENSO interface from the demo video: sidebar Menu with Dashboard, Transactions, Analytics, Calendar, Budget Planning, ITR, Settings, and Help; KPI cards; add, edit, and delete transactions; type, category, and search filters; Excel and CSV export downloads; monthly trend and category charts; calendar; budget progress synced from transactions; ITR old versus new regime comparison; currency and language settings. Sample rupee data includes the khana 10000 Food entry from the video. It is a labeled recreation only: the Next.js server, Prisma, and NextAuth cannot run on GitHub Pages, and nothing typed into the demo is stored or sent anywhere.
+
+Validate the demo file offline:
+
+```bash
+node tools/validate-demo.mjs
+```
+
 ## Command cheat sheet
 
 Install dependencies:
