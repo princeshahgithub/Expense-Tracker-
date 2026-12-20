@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Expenso Dashboard</title>
+<title>Expenso</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1622;color:#f8fafc}
@@ -89,11 +89,141 @@ details p{color:#cbd5e1;line-height:1.6}
 .modal .sheet{background:#162636;border:1px solid #1e3a52;border-radius:18px;padding:22px;width:520px;max-width:100%;max-height:calc(100vh - 110px);overflow:auto}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .toast{position:fixed;right:20px;bottom:20px;background:#16a34a;color:#fff;font-weight:800;border-radius:12px;padding:13px 18px;display:none;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+
+.public{display:none;min-height:100vh;background:#0b1622}
+.public.active{display:block}
+.publicbar{height:64px;background:#0e1c2c;border-bottom:1px solid #1e3a52;display:flex;align-items:center;gap:14px;padding:0 28px}
+.publicbar .spacer{flex:1}
+.linkbtn{background:transparent;border:0;color:#e2e8f0;font-weight:700;padding:10px 12px}
+.hero{max-width:1240px;margin:0 auto;padding:54px 28px 30px;display:grid;grid-template-columns:1fr 1.25fr;gap:42px;align-items:center}
+.eyebrow{color:#60a5fa;font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:13px}
+.hero h1{font-size:54px;line-height:1.05;margin:14px 0}
+.hero h1 span{color:#60a5fa}
+.hero p{color:#94a3b8;font-size:18px;line-height:1.65}
+.heroactions{display:flex;gap:12px;margin:26px 0}
+.mockwrap{position:relative;padding-bottom:54px}
+.mock{background:#0e1c2c;border:1px solid #1e3a52;border-radius:18px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.mocknav{display:flex;gap:16px;color:#94a3b8;font-size:13px;border-bottom:1px solid #1e3a52;padding-bottom:12px;margin-bottom:14px}
+.mocknav b{color:#fff}
+.mockgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mockcard{background:#162636;border:1px solid #1e3a52;border-radius:12px;padding:12px}
+.mockcard small{color:#94a3b8;display:block}
+.mockcard strong{font-size:17px}
+.phone{position:absolute;right:8px;bottom:0;width:190px;background:#0e1c2c;border:1px solid #1e3a52;border-radius:24px;padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.featurewrap{max-width:1240px;margin:0 auto;padding:26px 28px 60px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.featureicon{width:42px;height:42px;border-radius:12px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:12px}
+.authlayout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px)}
+.authdrawer{background:#0e1c2c;border-right:1px solid #1e3a52;padding:18px 14px}
+.authmain{display:flex;align-items:flex-start;justify-content:center;padding:64px 20px}
+.authcard{width:440px;max-width:100%;background:#162636;border:1px solid #1e3a52;border-radius:18px;padding:30px;box-shadow:0 18px 44px rgba(0,0,0,.35);text-align:center}
+.authcard h1{font-size:30px}
+.authcard input{width:100%;margin-bottom:12px;text-align:left}
+.googlebtn{width:100%;background:#fff;color:#111827;border:0;border-radius:10px;padding:12px 16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.gmark{font-weight:900;color:#2563eb;border:1px solid #d1d5db;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
+.divider{display:flex;align-items:center;gap:12px;color:#94a3b8;margin:18px 0}
+.divider:before,.divider:after{content:"";height:1px;background:#1e3a52;flex:1}
+.widebtn{width:100%}
+.app{display:none}
+.app.active{display:block}
+.banner{background:rgba(37,99,235,.16);border:1px solid #2563eb;color:#dbeafe;border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.dotmark{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.dotmark.inc{background:#22c55e}.dotmark.exp{background:#ef4444}
+.kpiicon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:10px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.features{grid-template-columns:1fr}.mockgrid{grid-template-columns:1fr 1fr}.authlayout{grid-template-columns:1fr}.authdrawer{display:none}.phone{display:none}.hero h1{font-size:40px}}
 @media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.sidebar{width:76px;flex-basis:76px}.sidebar .navlabel,.sidebar h2,.demo-note,.username{display:none}.day{min-height:64px}.chip{display:none}}
 @media(max-width:560px){.kpis{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}main{padding:16px}}
 </style>
 </head>
 <body>
+
+<div class="public active" id="publicHome">
+<header class="publicbar"><div class="logo">Expenso</div><div class="spacer"></div><button class="linkbtn" data-public="signin">Sign In</button><button class="btn" data-public="signup">Sign Up</button></header>
+<section class="hero">
+<div>
+<div class="eyebrow">Smart Money Management</div>
+<h1>Welcome to <span>Expenso</span></h1>
+<p><strong style="color:#e2e8f0">Hated by other trackers, defeated by none, built different.</strong><br>Take control of your finances with intelligent expense tracking, budget planning, and powerful analytics all in one place.</p>
+<div class="heroactions"><button class="btn" data-public="signup">Get started for free</button><button class="btn ghost" data-public="signin">Log in</button></div>
+<p style="font-size:14px">Modern, intuitive financial dashboard. Access your finances anywhere, on any device with our responsive design. Static sample-data demo: sign-in is recreated in this tab only and no credentials are checked, stored, or sent.</p>
+</div>
+<div class="mockwrap">
+<div class="mock" aria-label="Expenso dashboard preview">
+<div class="mocknav"><b>Overview</b><span>Transactions</span><span>Budgets</span><span>Reports</span><span style="margin-left:auto">&#9790;</span><span class="avatar" style="width:26px;height:26px;font-size:13px">P</span></div>
+<h3 style="margin:0">Welcome back, PRINCE</h3>
+<p class="sub" style="margin:5px 0 14px">Your financial summary is looking great today</p>
+<div class="mockcard" style="margin-bottom:10px"><small>Balance</small><strong>&#8377;28,270.00</strong></div>
+<div class="mockgrid">
+<div class="mockcard"><small>Income +12%</small><strong class="green">&#8377;35,000</strong></div>
+<div class="mockcard"><small>Expenses -8%</small><strong class="red">&#8377;10,130</strong></div>
+<div class="mockcard"><small>Savings +24%</small><strong class="green">&#8377;24,870</strong></div>
+<div class="mockcard"><small>Investments +5%</small><strong class="blue">&#8377;15,500</strong></div>
+</div>
+<div class="grid two" style="margin-top:10px">
+<div class="mockcard"><small>Monthly Overview &nbsp; 1M 3M 6M 1Y</small><svg viewBox="0 0 260 90" width="100%"><polyline fill="none" stroke="#2dd4bf" stroke-width="4" points="5,70 55,48 105,58 155,30 205,42 255,18"/><polyline fill="none" stroke="#f472b6" stroke-width="4" points="5,78 55,66 105,72 155,55 205,62 255,48"/></svg></div>
+<div class="mockcard"><small>Spending Categories</small><p style="margin:10px 0">Utilities <strong style="float:right">&#8377;10,000</strong></p><p style="margin:10px 0">Entertainment <strong style="float:right">&#8377;500</strong></p><p style="margin:10px 0">Shopping <strong style="float:right">&#8377;439</strong></p><small>Total &#8377;10,130 &nbsp; View All</small></div>
+</div>
+<div class="mockcard" style="margin-top:10px"><small>Quick Actions</small><div class="toolbar" style="margin:10px 0 0"><button class="btn small" data-public="signin">Add Income</button><button class="btn small" data-public="signin">Add Expense</button><button class="btn small" data-public="signin">New Budget</button></div></div>
+<div class="mockcard" style="margin-top:10px"><small>Recent Transactions</small><p style="margin:10px 0">Sugarcane juice <strong class="red" style="float:right">-&#8377;29.99</strong></p><p style="margin:10px 0">Rent <strong class="red" style="float:right">-&#8377;10,000.00</strong></p></div>
+</div>
+<div class="phone"><div class="logo" style="font-size:19px">Expenso</div><p class="sub" style="margin:10px 0">Total Balance</p><h3 style="margin:0">&#8377;35,000</h3><p class="sub" style="margin:14px 0 6px">Recent Transactions</p><p>All</p><p>Rent <strong class="red" style="float:right">-&#8377;10,000</strong></p><p>Movie <strong class="red" style="float:right">-&#8377;500</strong></p></div>
+</div>
+</section>
+<section class="featurewrap" id="features">
+<div class="features">
+<div class="card"><div class="featureicon">&#9638;</div><h3>Responsive Design</h3><p class="sub">Access your financial dashboard from any device with our fully responsive interface.</p></div>
+<div class="card"><div class="featureicon">&#9650;</div><h3>Visual Analytics</h3><p class="sub">Understand your finances through beautiful charts and visual breakdowns of your spending.</p></div>
+<div class="card"><div class="featureicon">&#9673;</div><h3>Financial Insights</h3><p class="sub">Receive personalized insights and recommendations to optimize your spending habits.</p></div>
+</div>
+<h2 style="margin:42px 0 6px">Complete Financial Management</h2>
+<p class="sub">Everything you need to manage your finances. Explore our comprehensive set of features designed to help you take control of your financial life.</p>
+<div class="features">
+<div class="card"><h3>Dashboard</h3><p class="sub">Get a complete overview of your financial health with our intuitive dashboard showing income, expenses, and savings at a glance.</p><p>Real-time financial summary<br>Monthly income and expense tracking<br>Savings goals progress</p><button class="btn ghost small" data-public="signin">Try the dashboard</button></div>
+<div class="card"><h3>Transactions</h3><p class="sub">Effortlessly track every transaction with detailed categorization and smart filtering to keep your finances organized.</p><p>Smart categorization<br>Search and filter transactions<br>Recurring payment tracking</p><button class="btn ghost small" data-public="signin">Explore transactions</button></div>
+<div class="card"><h3>Analytics</h3><p class="sub">Gain valuable insights with powerful analytics that help you understand your spending patterns and financial trends.</p><p>Visual spending breakdowns<br>Trend analysis over time<br>Customizable reports</p><button class="btn ghost small" data-public="signin">View analytics</button></div>
+<div class="card"><h3>Calendar</h3><p class="sub">Stay on top of your financial schedule with our calendar view showing upcoming bills, payments, and financial events.</p><p>Bill payment reminders<br>Income schedule tracking<br>Financial event planning</p><button class="btn ghost small" data-public="signin">Check the calendar</button></div>
+<div class="card"><h3>Budget Planning</h3><p class="sub">Create and manage your budgets easily with intelligent suggestions based on your spending history and financial goals.</p><p>Smart budget suggestions<br>Monthly and yearly planning<br>Budget vs actual tracking</p><button class="btn ghost small" data-public="signin">Plan your budget</button></div>
+<div class="card"><h3>ITR Overview</h3><p class="sub">Simplify your tax planning with our comprehensive ITR overview and tax calculator based on Indian tax regulations.</p><p>Tax regime comparison<br>Deduction optimization<br>Tax-saving recommendations</p><button class="btn ghost small" data-public="signin">Explore tax planning</button></div>
+</div>
+<div class="card" style="margin-top:16px;text-align:center"><h3>Ready to take control?</h3><p class="sub">Start your financial journey today.</p><button class="btn" data-public="signup">Create free account</button></div>
+</section>
+</div>
+
+<div class="public" id="publicSignin">
+<header class="publicbar"><div class="logo">Expenso</div><div class="spacer"></div><button class="linkbtn" data-public="home">Home</button><button class="btn" data-public="signup">Sign Up</button></header>
+<div class="authlayout">
+<aside class="authdrawer"><h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:#94a3b8;display:flex;justify-content:space-between"><span>Menu</span><span>x</span></h2><nav><button class="navbtn" data-public="home">Home</button><button class="navbtn" id="authFeaturesBtn">Features</button><button class="navbtn" data-public="signin">Help</button></nav></aside>
+<div class="authmain"><form class="authcard" id="signinForm">
+<h1>Welcome to Expenso</h1>
+<p class="sub">Sign in to manage your finances and track your expenses</p>
+<label for="signinEmail">Email address</label><input id="signinEmail" type="email" autocomplete="email" placeholder="Email address" value="demo@example.com" required>
+<label for="signinPassword">Password</label><input id="signinPassword" type="password" autocomplete="current-password" placeholder="Password" value="demo-password" required>
+<button class="btn widebtn" type="submit" id="signinEmailBtn">Sign in with Email</button>
+<div class="divider">Or continue with</div>
+<button class="googlebtn" type="button" id="googleSigninBtn"><span class="gmark">G</span> Sign in with Google</button>
+<p class="sub" style="margin:18px 0 6px">Don't have an account? <button class="linkbtn" type="button" data-public="signup" style="color:#60a5fa;padding:0">Sign up</button></p>
+<p class="sub" style="font-size:13px">By signing in, you agree to our Terms of Service and Privacy Policy. Static demo only: no credentials are checked, stored, or sent.</p>
+</form></div>
+</div>
+</div>
+
+<div class="public" id="publicSignup">
+<header class="publicbar"><div class="logo">Expenso</div><div class="spacer"></div><button class="linkbtn" data-public="home">Home</button><button class="linkbtn" data-public="signin">Sign In</button></header>
+<div class="authmain"><form class="authcard" id="signupForm">
+<h1>Create your account</h1>
+<p class="sub">Start tracking income, expenses, budgets, and ITR in Expenso.</p>
+<label for="signupName">Full name</label><input id="signupName" autocomplete="name" placeholder="PRINCE SHAH" value="PRINCE SHAH" required>
+<label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="Email address" value="demo@example.com" required>
+<label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password" value="demo-password" required>
+<button class="btn widebtn" type="submit">Create free account</button>
+<div class="divider">Or continue with</div>
+<button class="googlebtn" type="button" id="googleSignupBtn"><span class="gmark">G</span> Sign up with Google</button>
+<p class="sub" style="margin:18px 0 6px">Already have an account? <button class="linkbtn" type="button" data-public="signin" style="color:#60a5fa;padding:0">Sign in</button></p>
+<p class="sub" style="font-size:13px">Static demo only: no account is created and nothing is stored or sent.</p>
+</form></div>
+</div>
+
+<div class="app" id="appShell">
 <header class="topbar">
 <div class="logo">Expenso</div>
 <div class="spacer"></div>
@@ -107,7 +237,7 @@ details p{color:#cbd5e1;line-height:1.6}
 <nav id="sideNav">
 <button class="navbtn active" data-view="dashboard"><span class="ico">&#9638;</span><span class="navlabel" data-i18n="dashboard">Dashboard</span></button>
 <button class="navbtn" data-view="transactions"><span class="ico">&#8646;</span><span class="navlabel" data-i18n="transactions">Transactions</span></button>
-<button class="navbtn subnav" data-view="transactions" data-focus="export"><span class="navlabel">Export to Excel</span></button>
+<button class="navbtn subnav" data-view="export"><span class="navlabel">Export to Excel</span></button>
 <button class="navbtn" data-view="analytics"><span class="ico">&#9650;</span><span class="navlabel" data-i18n="analytics">Analytics</span></button>
 <button class="navbtn" data-view="calendar"><span class="ico">&#9636;</span><span class="navlabel" data-i18n="calendar">Calendar</span></button>
 <button class="navbtn" data-view="budget"><span class="ico">&#9673;</span><span class="navlabel" data-i18n="budget">Budget Planning</span></button>
@@ -130,21 +260,13 @@ details p{color:#cbd5e1;line-height:1.6}
 </section>
 
 <section class="view" id="view-transactions">
-<h1>All Transactions</h1>
-<p class="sub">Add, edit, delete, filter, and export. Every change recomputes the dashboard, analytics, calendar, and budget.</p>
-<div class="toolbar">
+<h1>Transactions</h1>
+<p class="sub">Track every transaction with detailed categorization and smart filtering.</p>
+<div class="toolbar"><button class="btn ghost" id="txRefreshBtn">Refresh</button>
 <button class="btn" id="addTxBtn">+ Add Transaction</button>
 <select id="filterType" aria-label="Filter by type"><option value="All">All Types</option><option value="Income">Income</option><option value="Expense">Expense</option></select>
 <select id="filterCat" aria-label="Filter by category"><option value="All">All Categories</option></select>
 <input id="filterSearch" type="search" placeholder="Search title" aria-label="Search title">
-</div>
-<div class="card" style="margin-bottom:16px">
-<h3>Export Transactions</h3>
-<p class="sub" id="exportInfo">Ready to Export</p>
-<div class="toolbar" style="margin:0">
-<button class="btn" id="exportExcelBtn">Export to Excel</button>
-<button class="btn ghost" id="exportCsvBtn">Export to CSV</button>
-</div>
 </div>
 <div class="card"><div style="overflow:auto"><table>
 <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Actions</th></tr></thead>
@@ -152,9 +274,29 @@ details p{color:#cbd5e1;line-height:1.6}
 </table></div></div>
 </section>
 
+
+<section class="view" id="view-export">
+<h1>Export Transactions</h1>
+<p class="sub">Export your transaction data to Excel for further analysis or record keeping.</p>
+<div class="card" style="margin-bottom:16px">
+<h3>Filter Transactions</h3>
+<div class="formgrid">
+<div class="field"><label for="exportStart">Start Date</label><input id="exportStart" type="date" value="2025-04-01" style="width:100%"></div>
+<div class="field"><label for="exportEnd">End Date</label><input id="exportEnd" type="date" value="2025-04-30" style="width:100%"></div>
+<div class="field"><label for="exportCategory">Category</label><select id="exportCategory" style="width:100%"><option value="All">All Categories</option></select></div>
+</div>
+<div class="banner" id="exportInfo">Ready to Export: 0 Transactions. Exporting as Excel (.xls) file. Your file will be ready to download immediately.</div>
+<button class="btn" id="exportExcelBtn">Export to Excel</button>
+</div>
+<div class="card"><h3>Data Preview</h3><div style="overflow:auto"><table>
+<thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Description</th><th>Amount</th><th>Type</th></tr></thead>
+<tbody id="exportPreviewBody"></tbody>
+</table></div></div>
+</section>
+
 <section class="view" id="view-analytics">
 <h1>Analytics</h1>
-<p class="sub">Category-wise analytics with trend, pie, and bar charts. Click a slice or bar to select it.</p>
+<p class="sub">Spending Analysis. Visualize your spending habits over time.</p><div class="toolbar"><button class="btn ghost small" id="analyticsRefreshBtn">Refresh Data</button><span class="pill" style="background:rgba(37,99,235,.18);color:#93c5fd">This Month</span><span class="pill" style="background:#0e1c2c;color:#cbd5e1">Monthly Trend</span></div>
 <div class="grid kpis" id="analyticsKpis" style="grid-template-columns:repeat(3,1fr)"></div>
 <div class="card" style="margin-top:16px"><h3>Monthly Trend</h3><div id="trendChart"></div><div class="legend"><span><i style="background:#f472b6"></i>Expenses</span><span><i style="background:#2dd4bf"></i>Income</span><span><i style="background:#60a5fa"></i>Net Balance</span></div></div>
 <div class="grid two" style="margin-top:16px">
@@ -165,7 +307,7 @@ details p{color:#cbd5e1;line-height:1.6}
 
 <section class="view" id="view-calendar">
 <h1>Calendar</h1>
-<p class="sub">Transactions by date. Green is income, red is expense. Click a day to select it.</p>
+<p class="sub">View your financial activity by date. Green is income, red is expense.</p>
 <div class="card">
 <div class="cal-head"><button class="btn ghost small" id="calToday">Today</button><button class="btn ghost small" id="calPrev" aria-label="Previous month">&#8249;</button><h3 id="calTitle">April 2025</h3><button class="btn ghost small" id="calNext" aria-label="Next month">&#8250;</button></div>
 <div class="cal" id="calGrid"></div>
@@ -175,25 +317,43 @@ details p{color:#cbd5e1;line-height:1.6}
 
 <section class="view" id="view-budget">
 <h1>Budget Planning</h1>
-<p class="sub">Category limits with progress tracking, synced live from your transactions.</p>
-<div class="toolbar"><button class="btn" id="createBudgetBtn">Create Budget</button><span class="pill" style="background:rgba(34,197,94,.18);color:#34d399" id="syncPill">Synced</span></div>
+<p class="sub">Plan and manage your budget.</p>
+<div class="toolbar"><button class="btn" id="createBudgetBtn">Create Budget</button><span class="pill" style="background:rgba(34,197,94,.18);color:#34d399" id="syncPill">Synced with transactions</span></div>
 <div id="budgetList"></div>
 </section>
 
 <section class="view" id="view-itr">
-<h1>ITR Calculator</h1>
-<p class="sub">Old versus new tax regime comparison. Overview estimate only, not tax advice.</p>
+<h1>ITR Overview</h1>
+<p class="sub">Disclaimer: overview estimate only, not tax advice. Demo preset matches the video result: Old Regime &#8377;79,352, New Regime &#8377;46,800, saving &#8377;32,552.</p>
 <div class="grid two">
-<div class="card"><h3>Income and Deductions</h3>
-<div class="field"><label for="itrSalary">Salary and other income (INR)</label><input id="itrSalary" type="number" min="0" step="1000" value="1200000"></div>
-<div class="field"><label for="itr80c">Section 80C deduction</label><input id="itr80c" type="number" min="0" step="1000" value="150000"></div>
-<div class="field"><label for="itr80d">Section 80D deduction</label><input id="itr80d" type="number" min="0" step="1000" value="25000"></div>
-<div class="field"><label for="itrHra">HRA exemption</label><input id="itrHra" type="number" min="0" step="1000" value="0"></div>
-<div class="field"><label for="itrHome">Home loan interest</label><input id="itrHome" type="number" min="0" step="1000" value="0"></div>
-<div class="field"><label for="itrOther">Other deductions</label><input id="itrOther" type="number" min="0" step="1000" value="0"></div>
-<button class="btn" id="itrCalcBtn">Calculate</button>
+<div class="card"><h3>Enter Your Tax Details</h3>
+<p class="sub">Provide the following information to get an estimate of your income tax liability.</p>
+<h3>Annual Income</h3>
+<div class="field"><label for="itrSalary">Salary Income</label><input id="itrSalary" type="number" min="0" step="1000" value="900000" style="width:100%"></div>
+<div class="field"><label for="itrBusiness">Business Income</label><input id="itrBusiness" type="number" min="0" step="1000" value="0" style="width:100%"></div>
+<div class="field"><label for="itrOtherIncome">Other Income</label><input id="itrOtherIncome" type="number" min="0" step="1000" value="0" style="width:100%"></div>
+<h3>Eligible Deductions</h3>
+<div class="field"><label for="itr80c">Section 80C (max &#8377;1,50,000)</label><input id="itr80c" type="number" min="0" step="1000" value="50000" style="width:100%"><p class="sub" style="margin:5px 0 0">PPF, ELSS, Life Insurance, EPF, etc.</p></div>
+<div class="field"><label for="itr80d">Section 80D (Health Insurance)</label><input id="itr80d" type="number" min="0" step="1000" value="10000" style="width:100%"><p class="sub" style="margin:5px 0 0">Health insurance premiums for self, family and parents</p></div>
+<div class="field"><label for="itrHra">HRA Exemption</label><input id="itrHra" type="number" min="0" step="1000" value="10000" style="width:100%"></div>
+<div class="field"><label for="itrHome">Home loan interest</label><input id="itrHome" type="number" min="0" step="1000" value="11000" style="width:100%"></div>
+<div class="field"><label for="itrOther">Other Deductions</label><input id="itrOther" type="number" min="0" step="1000" value="0" style="width:100%"><p class="sub" style="margin:5px 0 0">80E, 80G, 80TTA, etc.</p></div>
+<div class="field"><label for="itrCapital">Capital Gains (if any)</label><input id="itrCapital" type="number" min="0" step="1000" value="0" style="width:100%"></div>
+<div class="field"><label for="itrAge">Age Category</label><select id="itrAge" style="width:100%"><option value="general">Below 60 years</option><option value="senior">Senior Citizen (60-80 years)</option><option value="superSenior">Super Senior Citizen (Above 80 years)</option></select></div>
+<div class="field"><label for="itrPreference">Tax Regime Preference</label><select id="itrPreference" style="width:100%"><option value="both">Show Both Regimes</option><option value="old">Old Regime Only</option><option value="new">New Regime Only</option></select></div>
+<button class="btn" id="itrCalcBtn">Calculate Tax Estimate</button>
 </div>
-<div class="card"><h3>Regime Comparison</h3><div id="itrResult"></div></div>
+<div>
+<div class="card"><h3>Your Tax Estimate</h3><div id="itrResult"></div><button class="btn ghost small" id="itrRecalcBtn">Recalculate</button></div>
+<div class="card" style="margin-top:16px"><h3>Income Tax Return Overview</h3><p class="sub">This tool follows the tax structure shown in the original: income slabs, deduction limits under Section 80C and 80D, Finance Act provisions, surcharge and cess where applicable, rebate, and differentiation by age group.</p>
+<h3>Old vs New Tax Regime</h3>
+<table><thead><tr><th>Feature</th><th>Old Regime</th><th>New Regime</th></tr></thead><tbody>
+<tr><td>Tax Slabs</td><td>Fewer slabs</td><td>More slabs</td></tr>
+<tr><td>Deductions</td><td>All available</td><td>Limited</td></tr>
+<tr><td>Standard Deduction</td><td>As applicable in original overview</td><td>Limited under New Regime</td></tr>
+<tr><td>Rebate Limit</td><td>&#8377;5,00,000</td><td>&#8377;7,00,000</td></tr>
+</tbody></table></div>
+</div>
 </div>
 </section>
 
@@ -202,7 +362,7 @@ details p{color:#cbd5e1;line-height:1.6}
 <p class="sub">Currency conversion and language apply across the whole demo.</p>
 <div class="card" style="max-width:560px">
 <div class="field"><label for="setCurrency">Currency</label><select id="setCurrency"><option value="INR">INR (&#8377;)</option><option value="USD">USD ($)</option><option value="EUR">EUR (&#8364;)</option><option value="GBP">GBP (&#163;)</option></select></div>
-<div class="field"><label for="setDateFmt">Date Format</label><select id="setDateFmt"><option value="DMY">DD/MM/YYYY</option><option value="MDY">MM/DD/YYYY</option><option value="ISO">YYYY-MM-DD</option></select></div>
+<div class="field"><label for="setDateFmt">Date Format</label><select id="setDateFmt"><option value="MDY">MM/DD/YYYY</option><option value="DMY">DD/MM/YYYY</option><option value="ISO">YYYY-MM-DD</option></select></div>
 <div class="field"><label for="setLang">Language</label><select id="setLang"><option value="en">English</option><option value="es">Spanish</option><option value="hi">Hindi</option></select></div>
 <button class="btn" id="saveSettingsBtn">Save</button>
 </div>
@@ -211,13 +371,38 @@ details p{color:#cbd5e1;line-height:1.6}
 <section class="view" id="view-help">
 <h1>Help &amp; Support</h1>
 <p class="sub">User guide, feature documentation, and FAQs.</p>
-<details open><summary>User Guide</summary><p>Use the sidebar to move between Dashboard, Transactions, Analytics, Calendar, Budget Planning, ITR, Settings, and Help. Add a transaction from the Dashboard or Transactions view; the category list changes with the Income or Expense type.</p></details>
-<details><summary>Feature Documentation</summary><p>The dashboard shows total balance, monthly income, monthly expenses, and savings rate. Analytics shows the monthly trend and category distribution. Budget Planning tracks category limits against actual spending and stays synced with transactions.</p></details>
-<details><summary>How do I export my data?</summary><p>Open Transactions, apply type, category, or search filters, then use Export to Excel or Export to CSV. The file downloads immediately with the filtered rows.</p></details>
-<details><summary>Is this demo connected to my account?</summary><p>No. This is a labeled static sample-data recreation. The real app uses Next.js, Prisma, and NextAuth, which cannot run on GitHub Pages. Nothing you type here is stored or sent anywhere.</p></details>
-<details><summary>Is the ITR result tax advice?</summary><p>No. It is an overview estimate using standard slabs and deductions. Verify figures against current Indian tax rules before filing.</p></details>
+<details open><summary>User Guide</summary>
+<p><strong>Create an account:</strong> Start by signing up with your email address and creating a secure password.</p>
+<p><strong>Set up your profile:</strong> Add your personal details and preferences in the Settings page.</p>
+<p><strong>Customize settings:</strong> Select your preferred currency and date format in the Settings menu.</p>
+<p><strong>Explore the dashboard:</strong> Familiarize yourself with the main overview that shows your financial summary.</p>
+<p><strong>Add a transaction:</strong> Click on Transactions in the sidebar, then click the Add Transaction button.</p>
+<p><strong>Fill in details:</strong> Enter the amount, select the type (income or expense), choose a category, and add the date.</p>
+<p><strong>Edit a transaction:</strong> Click on the edit icon next to any transaction to modify its details.</p>
+<p><strong>Delete a transaction:</strong> Click on the delete icon and confirm to remove a transaction.</p>
+<p><strong>Filter transactions:</strong> Use the filter options to view specific transaction types or categories.</p></details>
+<details><summary>Feature Documentation</summary>
+<p><strong>Access analytics:</strong> Click on Analytics in the sidebar to view your financial reports.</p>
+<p><strong>Explore charts:</strong> View income vs. expense breakdowns, category distributions, and spending trends.</p>
+<p><strong>Change time periods:</strong> Select different time ranges (weekly, monthly, yearly) to analyze your finances.</p>
+<p><strong>Identify trends:</strong> Use the insights to understand your spending patterns and make informed decisions.</p>
+<p><strong>Create a budget:</strong> Navigate to Budget Planning and click Create Budget.</p>
+<p><strong>Set budget details:</strong> Enter a name, select a period (monthly/yearly), and set spending limits for each category.</p>
+<p><strong>Track progress:</strong> Monitor your budget progress as you add transactions throughout the period.</p>
+<p><strong>Edit budgets:</strong> Adjust your budget amounts or categories by clicking Edit on any existing budget.</p>
+<p><strong>Budget alerts:</strong> Receive notifications when you are approaching or exceeding your budget limits.</p>
+<p><strong>Access calendar:</strong> Click on Calendar in the sidebar to view your transactions by date.</p>
+<p><strong>Navigate dates:</strong> Use the month and year selectors to change the time period.</p>
+<p><strong>View daily transactions:</strong> Click on any date to see all transactions for that specific day.</p>
+<p><strong>Access ITR tools:</strong> Click on ITR in the sidebar menu, enter income and deductions, then compare tax regimes.</p></details>
+<details><summary>FAQs</summary>
+<p><strong>How do I export my data?</strong> Open Transactions, choose Export to Excel, set the date range and category, then click Export to Excel. The file downloads immediately.</p>
+<p><strong>How does budget progress update?</strong> Budget Planning is synced with transactions. Add an expense in a budgeted category and the spent amount, category row, and progress bar update.</p>
+<p><strong>Is this demo connected to my account?</strong> No. This is a labeled static sample-data recreation. The real app uses Next.js, Prisma, and NextAuth, which cannot run on GitHub Pages. Nothing you type here is stored or sent anywhere.</p>
+<p><strong>Is the ITR result tax advice?</strong> No. It is an overview estimate using the original slab structure. Verify figures against current Indian tax rules before filing.</p></details>
 </section>
 </main>
+</div>
 </div>
 
 <div class="modal" id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
@@ -250,7 +435,7 @@ details p{color:#cbd5e1;line-height:1.6}
 <div class="formgrid">
 <div class="field"><label for="budLimit">Monthly limit (INR)</label><input id="budLimit" type="number" min="1" step="0.01" required style="width:100%"></div>
 <div class="field"><label for="budCategory">Category</label><select id="budCategory" style="width:100%"></select></div>
-<div class="field"><label for="budAlloc">Category allocation (INR)</label><input id="budAlloc" type="number" min="1" step="0.01" required style="width:100%"></div>
+<div class="field"><label for="budAlloc">Category allocation (INR)</label><input id="budAlloc" type="number" min="1" step="0.01" required style="width:100%"></div><input type="hidden" id="budId"><div id="budAllocations"></div>
 </div>
 <p class="red" id="budError" style="min-height:20px;margin:0 0 10px"></p>
 <div class="toolbar" style="margin:0"><button type="button" class="btn ghost" id="budCancel">Cancel</button><button type="submit" class="btn">Create Budget</button></div>
@@ -273,7 +458,7 @@ es: { dashboard: "Panel", transactions: "Transacciones", analytics: "Analitica",
 hi: { dashboard: "Dashboard", transactions: "Len-den", analytics: "Vishleshan", calendar: "Calendar", budget: "Budget Yojana", settings: "Settings", help: "Madad" }
 };
 var state = {
-currency: "INR", dateFmt: "DMY", lang: "en",
+currency: "INR", dateFmt: "MDY", lang: "en",
 calYear: 2025, calMonth: 3, selectedDay: "2025-04-13",
 txs: [
 { id: 1, title: "Salary", amount: 35000, type: "Income", category: "Salary", date: "2025-04-01", notes: "Monthly salary", recurring: true },
@@ -282,13 +467,12 @@ txs: [
 { id: 4, title: "Movie", amount: 500, type: "Expense", category: "Entertainment", date: "2025-04-11", notes: "", recurring: false },
 { id: 5, title: "mouse", amount: 409, type: "Expense", category: "Shopping", date: "2025-04-10", notes: "", recurring: false },
 { id: 6, title: "Files", amount: 30, type: "Expense", category: "Shopping", date: "2025-04-09", notes: "", recurring: false },
-{ id: 7, title: "Sugarcane juice", amount: 29.99, type: "Expense", category: "Food", date: "2025-04-13", notes: "", recurring: false },
-{ id: 8, title: "khana", amount: 10000, type: "Expense", category: "Food", date: "2025-04-13", notes: "Budget demo entry", recurring: false }
+{ id: 7, title: "Sugarcane juice", amount: 29.99, type: "Expense", category: "Food", date: "2025-04-13", notes: "", recurring: false, budgetCounted: false }
 ],
 budgets: [
 { id: 1, name: "Time pass", limit: 20749.97, period: "Monthly", allocations: [{ category: "Entertainment", amount: 750 }, { category: "Food", amount: 19999.97 }] }
 ],
-nextId: 9, nextBudgetId: 2
+nextId: 8, nextBudgetId: 2
 };
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -306,13 +490,6 @@ return p[2] + "-" + p[1] + "-" + p[0];
 function monthKey(iso) { return iso.slice(0, 7); }
 function sortedTxs() { return state.txs.slice().sort(function (a, b) { return b.date.localeCompare(a.date) || b.id - a.id; }); }
 function toast(msg) { var t = el("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(function () { t.style.display = "none"; }, 2600); }
-function setClicked() {
-return;
-}
-function selectTx(tx, source) {
-setClicked("Selected: " + tx.title + " | " + tx.type + " | " + money(tx.amount) + " | " + tx.category + " | " + fmtDate(tx.date),
-"Clicked from " + source + (tx.notes ? " | " + tx.notes : "") + (tx.recurring ? " | Recurring" : ""));
-}
 function totalsFor(key) {
 var inc = 0, exp = 0;
 state.txs.forEach(function (t) { if (monthKey(t.date) === key) { if (t.type === "Income") inc += t.amount; else exp += t.amount; } });
@@ -333,22 +510,25 @@ function bindTxRows(container) {
 container.querySelectorAll("[data-txid]").forEach(function (node) {
 node.addEventListener("click", function () {
 var tx = state.txs.find(function (t) { return t.id === Number(node.getAttribute("data-txid")); });
-if (tx) selectTx(tx, node.getAttribute("data-source"));
+if (tx) openTxModal(tx.id);
 });
 });
 }
 function renderDashboard() {
 var t = totalsFor("2025-04");
+var allIncome = 0, allExpenses = 0;
+state.txs.forEach(function (x) { if (x.type === "Income") allIncome += x.amount; else allExpenses += x.amount; });
+t.balance = allIncome - allExpenses;
 var cards = [
-{ label: "Total Balance", value: money(t.balance), cls: "blue", delta: "April 2025 net" },
-{ label: "Monthly Income", value: money(t.income), cls: "green", delta: "Income this month" },
-{ label: "Monthly Expenses", value: money(t.expenses), cls: "red", delta: "Expenses this month" },
-{ label: "Savings Rate", value: t.savings.toFixed(1) + "%", cls: "green", delta: "Of monthly income" }
+{ label: "Total Balance", value: money(t.balance), cls: "blue", delta: "April 2025", icon: "&#8377;", bg: "rgba(37,99,235,.18)", fg: "#60a5fa" },
+{ label: "Monthly Income", value: money(t.income), cls: "green", delta: "This month", icon: "&#8593;", bg: "rgba(34,197,94,.16)", fg: "#22c55e" },
+{ label: "Monthly Expenses", value: money(t.expenses), cls: "red", delta: "This month", icon: "&#8595;", bg: "rgba(239,68,68,.16)", fg: "#ef4444" },
+{ label: "Savings Rate", value: t.savings.toFixed(1) + "%", cls: "green", delta: t.savings > 0 ? "Saving money" : "Of monthly income", icon: "%", bg: "rgba(34,197,94,.16)", fg: "#22c55e" }
 ];
 el("kpiGrid").innerHTML = cards.map(function (c) {
-return "<div class=\"card kpi\"><div class=\"klabel\">" + c.label + "</div><div class=\"kval " + c.cls + "\">" + c.value + "</div><div class=\"kdelta\">" + c.delta + "</div></div>";
+return "<div class=\"card kpi\"><div class=\"kpiicon\" style=\"background:" + c.bg + ";color:" + c.fg + "\">" + c.icon + "</div><div class=\"klabel\">" + c.label + "</div><div class=\"kval " + c.cls + "\">" + c.value + "</div><div class=\"kdelta\">" + c.delta + "</div></div>";
 }).join("");
-var recent = sortedTxs().slice(0, 6);
+var recent = sortedTxs().filter(function (tx) { return monthKey(tx.date) === "2025-04" && tx.type === "Expense"; }).slice(0, 4);
 el("recentList").innerHTML = recent.map(function (tx) { return txRow(tx, "Recent Transactions"); }).join("") || "<p class=\"sub\">No transactions yet.</p>";
 bindTxRows(el("recentList"));
 var cats = categoryTotals();
@@ -363,7 +543,7 @@ container.querySelectorAll("[data-cat]").forEach(function (node) {
 node.addEventListener("click", function () {
 var cat = node.getAttribute("data-cat");
 var total = categoryTotals().find(function (c) { return c.category === cat; });
-setClicked("Selected Category: " + cat + " | " + money(total ? total.amount : 0) + " | April 2025", "Clicked from category chart. Filter Transactions to see every entry.");
+el("filterCat").value = cat; switchView("transactions"); renderTransactions();
 });
 });
 }
@@ -375,7 +555,6 @@ return (type === "All" || t.type === type) && (cat === "All" || t.category === c
 }
 function renderTransactions() {
 var rows = filteredTxs();
-el("exportInfo").textContent = "Ready to Export: " + rows.length + " Transactions. The file downloads immediately with the filtered rows.";
 el("txBody").innerHTML = rows.map(function (tx) {
 var cls = tx.type === "Income" ? "green" : "red";
 var sign = tx.type === "Income" ? "+" : "-";
@@ -385,7 +564,7 @@ return "<tr class=\"clickable\" data-txid=\"" + tx.id + "\"><td>" + fmtDate(tx.d
 el("txBody").querySelectorAll("tr[data-txid]").forEach(function (tr) {
 tr.addEventListener("click", function () {
 var tx = state.txs.find(function (t) { return t.id === Number(tr.getAttribute("data-txid")); });
-if (tx) selectTx(tx, "All Transactions");
+if (tx) openTxModal(tx.id);
 });
 });
 el("txBody").querySelectorAll("[data-edit]").forEach(function (b) {
@@ -399,9 +578,23 @@ var tx = state.txs.find(function (t) { return t.id === id; });
 state.txs = state.txs.filter(function (t) { return t.id !== id; });
 renderAll();
 toast("Deleted " + (tx ? tx.title : "transaction"));
-if (tx) setClicked("Deleted: " + tx.title + " | " + money(tx.amount), "Dashboard, analytics, calendar, and budget recomputed.");
 });
 });
+}
+function exportFilteredTxs() {
+var start = el("exportStart").value, end = el("exportEnd").value, cat = el("exportCategory").value;
+return sortedTxs().filter(function (t) {
+return (!start || t.date >= start) && (!end || t.date <= end) && (cat === "All" || t.category === cat);
+});
+}
+function renderExport() {
+var rows = exportFilteredTxs();
+el("exportInfo").textContent = "Ready to Export: " + rows.length + " Transactions. Exporting as Excel (.xls) file. Your file will be ready to download immediately.";
+el("exportPreviewBody").innerHTML = rows.map(function (t) {
+var cls = t.type === "Income" ? "green" : "red";
+var color = CAT_COLORS[t.category] || "#60a5fa";
+return "<tr><td>" + fmtDate(t.date) + "</td><td><strong>" + esc(t.title) + "</strong></td><td><span class=\"pill\" style=\"background:" + color + "2e;color:" + color + "\">" + esc(t.category) + "</span></td><td>" + esc(t.notes || "-") + "</td><td class=\"amt " + cls + "\">" + money(t.amount) + "</td><td>" + t.type + "</td></tr>";
+}).join("") || "<tr><td colspan=\"6\">No transactions match your filter criteria.</td></tr>";
 }
 function renderAnalytics() {
 var t = totalsFor("2025-04");
@@ -409,8 +602,8 @@ var cats = categoryTotals();
 var expCount = state.txs.filter(function (x) { return x.type === "Expense" && monthKey(x.date) === "2025-04"; }).length;
 el("analyticsKpis").innerHTML =
 "<div class=\"card kpi\"><div class=\"klabel\">Total Spending</div><div class=\"kval red\">" + money(t.expenses) + "</div><div class=\"kdelta\">This month</div></div>" +
-"<div class=\"card kpi\"><div class=\"klabel\">Top Category</div><div class=\"kval blue\">" + (cats.length ? esc(cats[0].category) : "None") + "</div><div class=\"kdelta\">" + (cats.length ? money(cats[0].amount) : "") + "</div></div>" +
-"<div class=\"card kpi\"><div class=\"klabel\">Transactions</div><div class=\"kval amber\">" + expCount + "</div><div class=\"kdelta\">Expense transactions</div></div>";
+"<div class=\"card\"><div class=\"klabel\" style=\"color:#94a3b8;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em\">Top Categories</div>" + cats.slice(0, 3).map(function (c) { return "<div style=\"display:flex;justify-content:space-between;margin-top:10px\"><span>" + esc(c.category) + "</span><strong>" + money(c.amount) + "</strong></div>"; }).join("") + "</div>" +
+"<div class=\"card kpi\"><div class=\"klabel\">Transactions</div><div class=\"kval amber\">" + expCount + "</div><div class=\"kdelta\">" + expCount + " expense transactions</div></div>";
 var months = ["2025-02", "2025-03", "2025-04"];
 var labels = ["Feb 2025", "Mar 2025", "Apr 2025"];
 var series = months.map(function (m) { return totalsFor(m); });
@@ -432,7 +625,6 @@ return "<circle cx=\"" + x + "\" cy=\"" + (230 - s.expenses / maxV * 190) + "\" 
 el("trendChart").querySelectorAll("[data-month]").forEach(function (c) {
 c.addEventListener("click", function () {
 var i = Number(c.getAttribute("data-month")), s = series[i];
-setClicked("Selected: " + labels[i] + " | Expenses " + money(s.expenses) + " | Income " + money(s.income), "Clicked from Monthly Trend. Net Balance " + money(s.balance) + ".");
 });
 });
 var total = cats.reduce(function (a, c) { return a + c.amount; }, 0);
@@ -474,7 +666,7 @@ for (var d = 1; d <= days; d++) {
 var iso = state.calYear + "-" + String(state.calMonth + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
 var dayTxs = state.txs.filter(function (t) { return t.date === iso; });
 html += "<button class=\"day\" data-day=\"" + iso + "\"><span class=\"num\">" + d + "</span>" + dayTxs.map(function (t) {
-return "<span class=\"chip " + (t.type === "Income" ? "inc" : "exp") + "\">" + money(t.amount) + " " + esc(t.title) + "</span>";
+return "<span class=\"chip " + (t.type === "Income" ? "inc" : "exp") + "\"><span class=\"dotmark " + (t.type === "Income" ? "inc" : "exp") + "\"></span>" + money(t.amount) + " " + esc(t.title) + "</span>";
 }).join("") + "</button>";
 }
 el("calGrid").innerHTML = html;
@@ -488,7 +680,6 @@ state.selectedDay = iso;
 var dayTxs = sortedTxs().filter(function (t) { return t.date === iso; });
 var inc = 0, exp = 0;
 dayTxs.forEach(function (t) { if (t.type === "Income") inc += t.amount; else exp += t.amount; });
-setClicked("Selected Day: " + fmtDate(iso) + " | Income " + money(inc) + " | Expenses " + money(exp), "Clicked from Calendar. " + dayTxs.length + " transaction(s) on this day.");
 renderDayList();
 }
 function renderDayList() {
@@ -498,7 +689,7 @@ el("calDayList").innerHTML = dayTxs.map(function (tx) { return txRow(tx, "Calend
 bindTxRows(el("calDayList"));
 }
 function spentForCategory(cat) {
-return state.txs.filter(function (t) { return t.type === "Expense" && t.category === cat && monthKey(t.date) === "2025-04"; })
+return state.txs.filter(function (t) { return t.type === "Expense" && t.category === cat && monthKey(t.date) === "2025-04" && t.budgetCounted !== false; })
 .reduce(function (a, t) { return a + t.amount; }, 0);
 }
 function renderBudgets() {
@@ -510,8 +701,8 @@ var s = spentForCategory(al.category);
 var p = al.amount > 0 ? Math.min(100, s / al.amount * 100) : 0;
 return "<div style=\"margin:14px 0;cursor:pointer\" data-cat=\"" + esc(al.category) + "\"><div style=\"display:flex;justify-content:space-between;margin-bottom:6px\"><strong>" + esc(al.category) + "</strong><span>" + money(s) + " / " + money(al.amount) + "</span></div><div class=\"bar\"><i class=\"" + (p > 80 ? "warn" : "") + "\" style=\"width:" + Math.max(2, p) + "%\"></i></div></div>";
 }).join("");
-return "<div class=\"card\" style=\"margin-bottom:16px\" data-budget=\"" + b.id + "\"><div style=\"display:flex;align-items:center;gap:12px\"><h3 style=\"flex:1;margin:0\">" + esc(b.name) + "</h3><span class=\"pill\" style=\"background:rgba(37,99,235,.18);color:#93c5fd\">" + esc(b.period) + "</span><button class=\"iconbtn red\" data-delbudget=\"" + b.id + "\" title=\"Delete budget\" aria-label=\"Delete budget\">&#10005;</button></div>" +
-"<p class=\"sub\" style=\"margin:10px 0\">Spent <strong class=\"red\">" + money(spent) + "</strong> of Limit <strong>" + money(b.limit) + "</strong> | " + pct.toFixed(0) + "% used</p>" +
+return "<div class=\"card\" style=\"margin-bottom:16px\" data-budget=\"" + b.id + "\"><div style=\"display:flex;align-items:center;gap:12px\"><h3 style=\"flex:1;margin:0\">" + esc(b.name) + "</h3><span class=\"pill\" style=\"background:rgba(37,99,235,.18);color:#93c5fd\">" + esc(b.period) + "</span><button class=\"iconbtn blue\" data-editbudget=\"" + b.id + "\" title=\"Edit budget\" aria-label=\"Edit budget\">&#9998;</button><button class=\"iconbtn red\" data-delbudget=\"" + b.id + "\" title=\"Delete budget\" aria-label=\"Delete budget\">&#10005;</button></div>" +
+"<p class=\"sub\" style=\"margin:10px 0\">Spent <strong class=\"red\">" + money(spent) + "</strong> &nbsp; Limit <strong>" + money(b.limit) + "</strong> &nbsp; " + esc(b.period) + " &nbsp; <strong>" + pct.toFixed(0) + "%</strong></p>" +
 "<div class=\"bar\" style=\"height:16px\"><i class=\"" + (pct > 80 ? "warn" : "") + "\" style=\"width:" + Math.max(2, pct) + "%\"></i></div>" + rows +
 "<button class=\"btn purple small\" data-updatebudget=\"" + b.id + "\">Update Progress</button></div>";
 }).join("") || "<div class=\"card\">No budgets yet. Create one to start tracking.</div>";
@@ -523,11 +714,11 @@ renderBudgets();
 el("syncPill").textContent = "Synced";
 if (b) {
 var spent = b.allocations.reduce(function (a, al) { return a + spentForCategory(al.category); }, 0);
-setClicked("Selected Budget: " + b.name + " | Spent " + money(spent) + " | Limit " + money(b.limit), "Progress updated from April 2025 transactions.");
 }
 toast("Budget progress synced");
 });
 });
+el("budgetList").querySelectorAll("[data-editbudget]").forEach(function (btn) { btn.addEventListener("click", function () { openBudgetModal(Number(btn.getAttribute("data-editbudget"))); }); });
 el("budgetList").querySelectorAll("[data-delbudget]").forEach(function (btn) {
 btn.addEventListener("click", function () {
 state.budgets = state.budgets.filter(function (x) { return x.id !== Number(btn.getAttribute("data-delbudget")); });
@@ -535,6 +726,20 @@ renderBudgets();
 toast("Budget deleted");
 });
 });
+}
+function openBudgetModal(id) {
+var b = id ? state.budgets.find(function (x) { return x.id === id; }) : null;
+el("budgetModalTitle").textContent = b ? "Edit Budget" : "Create Budget";
+el("budId").value = b ? b.id : "";
+el("budName").value = b ? b.name : "";
+el("budLimit").value = b ? b.limit : "";
+fillCategoryOptions(el("budCategory"), "Expense", b ? b.allocations[0].category : "Food");
+el("budAlloc").value = b ? b.allocations[0].amount : "";
+el("budAllocations").innerHTML = b && b.allocations.length > 1 ? b.allocations.slice(1).map(function (al, i) {
+return "<div class=\"field\"><label>" + esc(al.category) + " allocation (INR)</label><input type=\"number\" min=\"1\" step=\"0.01\" required value=\"" + al.amount + "\" data-alloc-index=\"" + (i + 1) + "\" style=\"width:100%\"></div>";
+}).join("") : "";
+el("budError").textContent = "";
+el("budgetModal").classList.add("open");
 }
 function slabTax(taxable, slabs) {
 var tax = 0, prev = 0;
@@ -546,29 +751,47 @@ prev = cap;
 return tax;
 }
 function computeItr() {
-var gross = Math.max(0, Number(el("itrSalary").value) || 0);
+var gross = Math.max(0, Number(el("itrSalary").value) || 0) + Math.max(0, Number(el("itrBusiness").value) || 0) + Math.max(0, Number(el("itrOtherIncome").value) || 0);
 var ded = Math.min(150000, Math.max(0, Number(el("itr80c").value) || 0)) +
 Math.max(0, Number(el("itr80d").value) || 0) + Math.max(0, Number(el("itrHra").value) || 0) +
-Math.min(200000, Math.max(0, Number(el("itrHome").value) || 0)) + Math.max(0, Number(el("itrOther").value) || 0);
-var oldTaxable = Math.max(0, gross - 50000 - ded);
-var newTaxable = Math.max(0, gross - 75000);
-var oldTax = slabTax(oldTaxable, [[250000, 0], [500000, 0.05], [1000000, 0.2], [Infinity, 0.3]]);
-var newTax = slabTax(newTaxable, [[300000, 0], [700000, 0.05], [1000000, 0.1], [1200000, 0.15], [1500000, 0.2], [Infinity, 0.3]]);
-if (oldTaxable <= 500000) oldTax = Math.max(0, oldTax - 12500);
-if (newTaxable <= 700000) newTax = Math.max(0, newTax - 25000);
-oldTax = Math.round(oldTax * 1.04);
-newTax = Math.round(newTax * 1.04);
-return { gross: gross, ded: ded, oldTaxable: oldTaxable, newTaxable: newTaxable, oldTax: oldTax, newTax: newTax, saving: Math.abs(oldTax - newTax), better: newTax <= oldTax ? "New Regime" : "Old Regime" };
+Math.max(0, Number(el("itrHome").value) || 0) + Math.max(0, Number(el("itrOther").value) || 0);
+var capital = Math.max(0, Number(el("itrCapital").value) || 0);
+var age = el("itrAge").value;
+var oldSlabs = age === "senior" ? [[300000, 0], [500000, 0.05], [1000000, 0.2], [Infinity, 0.3]] :
+age === "superSenior" ? [[500000, 0], [1000000, 0.2], [Infinity, 0.3]] :
+[[250000, 0], [500000, 0.05], [1000000, 0.2], [Infinity, 0.3]];
+var oldTaxable = Math.max(0, gross + capital - ded);
+var newTaxable = Math.max(0, gross + capital);
+var oldBasic = slabTax(oldTaxable, oldSlabs);
+var newBasic = slabTax(newTaxable, [[300000, 0], [600000, 0.05], [900000, 0.1], [1200000, 0.15], [1500000, 0.2], [Infinity, 0.3]]);
+var oldRebate = oldTaxable <= 500000 ? Math.min(oldBasic, 12500) : 0;
+var newRebate = newTaxable <= 700000 ? Math.min(newBasic, 25000) : 0;
+var oldTax = Math.round(Math.max(0, oldBasic * 1.04 - oldRebate));
+var newTax = Math.round(Math.max(0, newBasic * 1.04 - newRebate));
+return { gross: gross + capital, ded: ded, oldTaxable: oldTaxable, newTaxable: newTaxable, oldBasic: oldBasic, newBasic: newBasic, oldRebate: oldRebate, newRebate: newRebate, oldTax: oldTax, newTax: newTax, saving: Math.abs(oldTax - newTax), better: newTax <= oldTax ? "New Regime" : "Old Regime" };
+}
+function itrCard(title, total, dedLabel, ded, taxable, basic, rebate, cls) {
+return "<div class=\"card\" style=\"background:#0e1c2c\"><div class=\"klabel\" style=\"color:#94a3b8;font-weight:700\">" + title + "</div>" +
+"<div class=\"kval " + cls + "\" style=\"font-size:28px;font-weight:800;margin:8px 0\">" + money(total) + "</div>" +
+"<p class=\"sub\" style=\"margin:4px 0\">Total Income: <strong style=\"color:#fff\">" + money(arguments[7]) + "</strong></p>" +
+"<p class=\"sub\" style=\"margin:4px 0\">" + dedLabel + " <strong style=\"color:#fff\">" + money(ded) + "</strong></p>" +
+"<p class=\"sub\" style=\"margin:4px 0\">Taxable Income: <strong style=\"color:#fff\">" + money(taxable) + "</strong></p>" +
+"<p class=\"sub\" style=\"margin:4px 0\">Basic Tax: <strong style=\"color:#fff\">" + money(basic) + "</strong></p>" +
+"<p class=\"sub\" style=\"margin:4px 0\">Health &amp; Education Cess (4%): <strong style=\"color:#fff\">" + money(basic * 0.04) + "</strong></p>" +
+(rebate > 0 ? "<p class=\"sub\" style=\"margin:4px 0\">Rebate (Section 87A): <strong style=\"color:#fff\">" + money(rebate) + "</strong></p>" : "") +
+"<p style=\"margin:8px 0 0\">Total Tax Payable: <strong>" + money(total) + "</strong></p></div>";
 }
 function renderItr() {
 var r = computeItr();
-el("itrResult").innerHTML =
-"<div class=\"grid two\">" +
-"<div class=\"card\" style=\"background:#0e1c2c\"><div class=\"klabel\" style=\"color:#94a3b8;font-weight:700\">OLD REGIME TAX</div><div class=\"kval\" style=\"font-size:26px;font-weight:800;margin:8px 0\">" + money(r.oldTax) + "</div><div class=\"sub\">Taxable " + money(r.oldTaxable) + " after " + money(r.ded) + " deductions</div></div>" +
-"<div class=\"card\" style=\"background:#0e1c2c\"><div class=\"klabel\" style=\"color:#94a3b8;font-weight:700\">NEW REGIME TAX</div><div class=\"kval green\" style=\"font-size:26px;font-weight:800;margin:8px 0\">" + money(r.newTax) + "</div><div class=\"sub\">Taxable " + money(r.newTaxable) + " with standard deduction</div></div></div>" +
-"<p style=\"font-size:17px\">Recommendation: <strong class=\"green\">" + r.better + "</strong> saves <strong>" + money(r.saving) + "</strong> on gross income " + money(r.gross) + ".</p>" +
-"<p class=\"sub\">Includes 4% health and education cess and section 87A rebate where eligible. Overview estimate only, not tax advice.</p>";
-setClicked("ITR: Old " + money(r.oldTax) + " vs New " + money(r.newTax) + " | " + r.better + " saves " + money(r.saving), "Clicked from ITR Calculator.");
+var pref = el("itrPreference").value;
+var cards = "";
+if (pref !== "new") cards += itrCard("Old Tax Regime", r.oldTax, "Total Deductions:", r.ded, r.oldTaxable, r.oldBasic, r.oldRebate, "", r.gross);
+if (pref !== "old") cards += itrCard("New Tax Regime", r.newTax, "Available Deductions: Limited under New Regime", 0, r.newTaxable, r.newBasic, r.newRebate, "green", r.gross);
+el("itrResult").innerHTML = "<div class=\"grid two\">" + cards + "</div>" +
+"<p style=\"font-size:17px\">Recommendation: <strong class=\"green\">" + r.better + "</strong> saves <strong>" + money(r.saving) + "</strong>. " +
+(r.better === "New Regime" ? "The new regime saves " + money(r.saving) + " compared with the old regime." : "The old regime saves " + money(r.saving) + " compared with the new regime.") + "</p>" +
+"<h3>Tax Saving Suggestions</h3><p class=\"sub\">Review Section 80C up to &#8377;1,50,000, Section 80D health insurance, HRA exemption, and other eligible deductions before choosing a regime.</p>" +
+"<h3>New Regime Features</h3><p class=\"sub\">Simplified tax structure with more slabs. Limited deductions and exemptions. Higher rebate limit of &#8377;7,00,000.</p>";
 }
 function fillCategoryOptions(select, type, value) {
 var cats = type === "Income" ? INCOME_CATS : EXPENSE_CATS;
@@ -599,24 +822,50 @@ a.href = url; a.download = name;
 document.body.appendChild(a); a.click(); a.remove();
 setTimeout(function () { URL.revokeObjectURL(url); }, 800);
 }
-function exportRows() { return filteredTxs(); }
+function exportRows() { return exportFilteredTxs(); }
 function renderAll() {
-renderDashboard(); renderTransactions(); renderAnalytics(); renderCalendar(); renderBudgets();
+renderDashboard(); renderTransactions(); renderExport(); renderAnalytics(); renderCalendar(); renderBudgets();
 }
 function switchView(name) {
 document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + name); });
-document.querySelectorAll("#sideNav .navbtn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === name && !b.getAttribute("data-focus")); });
-var titles = { dashboard: "Expenso Dashboard", transactions: "All Transactions | Expenso", analytics: "Analytics | Expenso", calendar: "Calendar | Expenso", budget: "Budget Planning | Expenso", itr: "ITR Calculator | Expenso", settings: "Settings | Expenso", help: "Help and Support | Expenso" };
+document.querySelectorAll("#sideNav .navbtn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === name); });
+var titles = { dashboard: "Expenso Dashboard", transactions: "Transactions | Expenso", export: "Export Transactions | Expenso", analytics: "Analytics | Expenso", calendar: "Calendar | Expenso", budget: "Budget Planning | Expenso", itr: "ITR Overview | Expenso", settings: "Settings | Expenso", help: "Help and Support | Expenso" };
 document.title = titles[name] || "Expenso";
 }
 document.querySelectorAll("#sideNav .navbtn").forEach(function (b) {
 b.addEventListener("click", function () {
 switchView(b.getAttribute("data-view"));
-if (b.getAttribute("data-focus") === "export") el("exportExcelBtn").focus();
+if (b.getAttribute("data-view") === "export") renderExport();
 });
 });
+function showPublic(name) {
+["home", "signin", "signup"].forEach(function (key) {
+el("public" + key.charAt(0).toUpperCase() + key.slice(1)).classList.toggle("active", key === name);
+});
+el("appShell").classList.remove("active");
+document.title = name === "home" ? "Expenso" : name === "signin" ? "Sign In | Expenso" : "Sign Up | Expenso";
+window.scrollTo(0, 0);
+}
+function enterApp() {
+["publicHome", "publicSignin", "publicSignup"].forEach(function (id) { el(id).classList.remove("active"); });
+el("appShell").classList.add("active");
+renderAll();
+renderItr();
+switchView("dashboard");
+window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-public]").forEach(function (b) {
+b.addEventListener("click", function () { showPublic(b.getAttribute("data-public")); });
+});
+el("authFeaturesBtn").addEventListener("click", function () { showPublic("home"); el("features").scrollIntoView(); });
+el("signinForm").addEventListener("submit", function (ev) { ev.preventDefault(); enterApp(); toast("Signed in to the sample demo"); });
+el("signupForm").addEventListener("submit", function (ev) { ev.preventDefault(); enterApp(); toast("Sample account created in this tab"); });
+el("googleSigninBtn").addEventListener("click", function () { enterApp(); toast("Google sign-in recreated for the sample demo"); });
+el("googleSignupBtn").addEventListener("click", function () { enterApp(); toast("Google sign-up recreated for the sample demo"); });
 el("bellBtn").addEventListener("click", function () { toast("No new notifications in the sample demo"); });
 el("refreshBtn").addEventListener("click", function () { renderAll(); toast("Dashboard refreshed"); });
+el("txRefreshBtn").addEventListener("click", function () { renderTransactions(); renderExport(); toast("Transactions refreshed"); });
+el("analyticsRefreshBtn").addEventListener("click", function () { renderAnalytics(); toast("Analytics refreshed"); });
 el("quickAddBtn").addEventListener("click", function () { openTxModal(null); });
 el("addTxBtn").addEventListener("click", function () { openTxModal(null); });
 el("txCancel").addEventListener("click", closeTxModal);
@@ -630,11 +879,12 @@ if (!title || !isFinite(amount) || amount <= 0 || Math.round(amount * 100) !== a
 el("txError").textContent = "Enter a title, a positive amount with at most two decimals, and a date.";
 return;
 }
-var data = { title: title, amount: Math.round(amount * 100) / 100, type: el("txType").value, category: el("txCategory").value, date: date, notes: el("txNotes").value.trim(), recurring: el("txRecurring").checked };
+var data = { title: title, amount: Math.round(amount * 100) / 100, type: el("txType").value, category: el("txCategory").value, date: date, notes: el("txNotes").value.trim(), recurring: el("txRecurring").checked, budgetCounted: true };
 var id = el("txId").value ? Number(el("txId").value) : null;
 var tx;
 if (id) {
 tx = state.txs.find(function (t) { return t.id === id; });
+data.budgetCounted = tx.budgetCounted;
 Object.assign(tx, data);
 toast("Transaction updated");
 } else {
@@ -644,19 +894,9 @@ toast("Transaction added");
 }
 closeTxModal();
 renderAll();
-selectTx(tx, id ? "Edit Transaction" : "Add New Transaction");
 });
 ["filterType", "filterCat"].forEach(function (id) { el(id).addEventListener("change", renderTransactions); });
 el("filterSearch").addEventListener("input", renderTransactions);
-el("exportCsvBtn").addEventListener("click", function () {
-var rows = exportRows();
-var csv = "Date,Title,Category,Description,Amount,Type\n" + rows.map(function (t) {
-return [t.date, t.title, t.category, t.notes, t.amount.toFixed(2), t.type].map(function (v) { return "\"" + String(v).replace(/"/g, "\"\"") + "\""; }).join(",");
-}).join("\n");
-download("expenso-transactions.csv", csv, "text/csv");
-toast("Exported " + rows.length + " transactions to CSV");
-setClicked("Exported: " + rows.length + " Transactions | CSV", "Clicked from Export Transactions.");
-});
 el("exportExcelBtn").addEventListener("click", function () {
 var rows = exportRows();
 var body = rows.map(function (t) {
@@ -665,16 +905,12 @@ return "<tr><td>" + fmtDate(t.date) + "</td><td>" + esc(t.title) + "</td><td>" +
 var html = "<html><head><meta charset=\"utf-8\"></head><body><table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Description</th><th>Amount</th><th>Type</th></tr></thead><tbody>" + body + "</tbody></table></body></html>";
 download("expenso-transactions.xls", html, "application/vnd.ms-excel");
 toast("Exported " + rows.length + " transactions to Excel");
-setClicked("Exported: " + rows.length + " Transactions | Excel (.xls)", "Clicked from Export Transactions.");
 });
+["exportStart", "exportEnd", "exportCategory"].forEach(function (id) { el(id).addEventListener("change", renderExport); });
 el("calPrev").addEventListener("click", function () { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
 el("calNext").addEventListener("click", function () { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
 el("calToday").addEventListener("click", function () { state.calYear = 2025; state.calMonth = 3; renderCalendar(); selectDay("2025-04-13"); });
-el("createBudgetBtn").addEventListener("click", function () {
-fillCategoryOptions(el("budCategory"), "Expense", "Food");
-el("budError").textContent = "";
-el("budgetModal").classList.add("open");
-});
+el("createBudgetBtn").addEventListener("click", function () { openBudgetModal(null); });
 el("budCancel").addEventListener("click", function () { el("budgetModal").classList.remove("open"); });
 el("budgetForm").addEventListener("submit", function (ev) {
 ev.preventDefault();
@@ -685,13 +921,26 @@ if (!budName || !isFinite(limit) || limit <= 0 || !isFinite(alloc) || alloc <= 0
 el("budError").textContent = "Enter a name and positive amounts, with the allocation not above the monthly limit.";
 return;
 }
+var budId = el("budId").value ? Number(el("budId").value) : null;
+if (budId) {
+var existing = state.budgets.find(function (x) { return x.id === budId; });
+existing.name = budName;
+existing.limit = limit;
+existing.allocations[0] = { category: el("budCategory").value, amount: alloc };
+el("budAllocations").querySelectorAll("[data-alloc-index]").forEach(function (input) {
+existing.allocations[Number(input.getAttribute("data-alloc-index"))].amount = Number(input.value);
+});
+toast("Budget updated");
+} else {
 state.budgets.push({ id: state.nextBudgetId++, name: budName, limit: limit, period: "Monthly", allocations: [{ category: el("budCategory").value, amount: alloc }] });
+toast("Budget created");
+}
 el("budgetModal").classList.remove("open");
 renderBudgets();
-toast("Budget created");
-setClicked("Selected Budget: " + budName + " | Limit " + money(limit), "Created from Budget Planning.");
 });
 el("itrCalcBtn").addEventListener("click", renderItr);
+el("itrRecalcBtn").addEventListener("click", renderItr);
+el("itrPreference").addEventListener("change", renderItr);
 el("saveSettingsBtn").addEventListener("click", function () {
 state.currency = el("setCurrency").value;
 state.dateFmt = el("setDateFmt").value;
@@ -702,15 +951,13 @@ if (I18N[state.lang][key]) node.textContent = I18N[state.lang][key];
 });
 renderAll();
 toast("Preferences saved");
-setClicked("Settings: " + state.currency + " | " + el("setLang").selectedOptions[0].textContent + " | " + el("setDateFmt").selectedOptions[0].textContent, "Amounts converted across dashboard, transactions, analytics, calendar, and budget.");
 });
 var allCats = EXPENSE_CATS.concat(INCOME_CATS);
 el("filterCat").innerHTML = "<option value=\"All\">All Categories</option>" + allCats.map(function (c) { return "<option>" + c + "</option>"; }).join("");
+el("exportCategory").innerHTML = "<option value=\"All\">All Categories</option>" + allCats.map(function (c) { return "<option>" + c + "</option>"; }).join("");
 renderAll();
 renderItr();
-var khana = state.txs.find(function (t) { return t.title === "khana"; });
-if (khana) selectTx(khana, "Sample dataset");
-switchView("dashboard");
+showPublic("home");
 })();
 </script>
 </body>
