@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
-import { 
-  format, 
-  startOfMonth, 
-  endOfMonth, 
-  eachDayOfInterval, 
-  isSameMonth, 
-  isSameDay, 
-  addMonths, 
+import {
+  format,
+  startOfMonth,
+  endOfMonth,
+  eachDayOfInterval,
+  isSameMonth,
+  isSameDay,
+  addMonths,
   subMonths,
   isToday,
   parseISO,
@@ -37,15 +37,15 @@ export default function Calendar() {
           const response = await fetch('/api/transactions', {
             credentials: 'same-origin'
           })
-          
+
           if (!response.ok) {
             throw new Error(`Failed to fetch transactions: ${response.status}`)
           }
-          
+
           const data = await response.json()
           setTransactions(data)
         } catch (err) {
-          console.error('Error fetching transactions:', err)
+
           setError(err instanceof Error ? err.message : 'Failed to load transactions')
         } finally {
           setLoading(false)
@@ -90,7 +90,6 @@ export default function Calendar() {
     )
   }
 
-  // Navigation functions
   const nextMonth = () => setCurrentDate(addMonths(currentDate, 1))
   const prevMonth = () => setCurrentDate(subMonths(currentDate, 1))
   const goToToday = () => {
@@ -98,24 +97,21 @@ export default function Calendar() {
     setSelectedDate(new Date())
   }
 
-  // Get days of current month view
   const renderCalendarDays = () => {
     const monthStart = startOfMonth(currentDate)
     const monthEnd = endOfMonth(currentDate)
     const startDate = monthStart
     const endDate = monthEnd
-    
+
     const days = eachDayOfInterval({ start: startDate, end: endDate })
     const dayOfWeek = getDay(monthStart)
-    
-    // Add empty cells for days before the start of the month
+
     const emptyDays = Array.from({ length: dayOfWeek }, (_, i) => (
       <div key={`empty-${i}`} className="h-32 border border-gray-200 dark:border-gray-700"></div>
     ))
-    
-    // Group transactions by date for quick lookup
+
     const transactionsByDate: Record<string, any[]> = {}
-    
+
     transactions.forEach(transaction => {
       const dateStr = format(new Date(transaction.date), 'yyyy-MM-dd')
       if (!transactionsByDate[dateStr]) {
@@ -123,26 +119,24 @@ export default function Calendar() {
       }
       transactionsByDate[dateStr].push(transaction)
     })
-    
+
     const daysWithTransactions = days.map(day => {
       const dateStr = format(day, 'yyyy-MM-dd')
       const isSelectedDay = selectedDate && isSameDay(day, selectedDate)
       const isTodayDay = isToday(day)
-      
-      // Get transactions for this day
+
       const dayTransactions = transactionsByDate[dateStr] || []
-      
-      // Calculate total income and expense for this day
+
       const totalIncome = dayTransactions
         .filter(t => t.type === 'INCOME')
         .reduce((sum, t) => sum + t.amount, 0)
-        
+
       const totalExpense = dayTransactions
         .filter(t => t.type === 'EXPENSE')
         .reduce((sum, t) => sum + t.amount, 0)
-      
+
       return (
-        <div 
+        <div
           key={dateStr}
           onClick={() => setSelectedDate(day)}
           className={`h-32 border border-gray-200 dark:border-gray-700 p-2 overflow-hidden transition-colors cursor-pointer
@@ -152,13 +146,13 @@ export default function Calendar() {
         >
           <div className="flex justify-between items-start">
             <span className={`text-sm font-medium ${
-              isTodayDay 
-                ? 'text-blue-600 dark:text-blue-400' 
+              isTodayDay
+                ? 'text-blue-600 dark:text-blue-400'
                 : 'text-gray-700 dark:text-gray-300'
             }`}>
               {format(day, 'd')}
             </span>
-            
+
             {(totalIncome > 0 || totalExpense > 0) && (
               <div className="flex flex-col items-end">
                 {totalIncome > 0 && (
@@ -174,28 +168,28 @@ export default function Calendar() {
               </div>
             )}
           </div>
-          
+
           {dayTransactions.length > 0 && (
             <div className="mt-1 space-y-1 overflow-hidden max-h-[80px]">
               {dayTransactions.slice(0, 2).map(transaction => (
-                <div 
+                <div
                   key={transaction.id}
                   className="text-xs truncate flex items-center"
                 >
-                  <span 
+                  <span
                     className="w-2 h-2 rounded-full mr-1"
                     style={{ backgroundColor: transaction.category.color }}
                   ></span>
                   <span className={`${
-                    transaction.type === 'INCOME' 
-                      ? 'text-green-600 dark:text-green-400' 
+                    transaction.type === 'INCOME'
+                      ? 'text-green-600 dark:text-green-400'
                       : 'text-red-600 dark:text-red-400'
                   }`}>
                     {transaction.title}
                   </span>
                 </div>
               ))}
-              
+
               {dayTransactions.length > 2 && (
                 <div className="text-xs text-gray-500 dark:text-gray-400">
                   + {dayTransactions.length - 2} more
@@ -206,31 +200,29 @@ export default function Calendar() {
         </div>
       )
     })
-    
+
     return [...emptyDays, ...daysWithTransactions]
   }
 
-  // Get transactions for selected date
   const getSelectedDayTransactions = () => {
     if (!selectedDate) return []
-    
-    return transactions.filter(transaction => 
+
+    return transactions.filter(transaction =>
       isSameDay(new Date(transaction.date), selectedDate)
     )
   }
 
-  // Calculate total income and expense for selected date
   const getSelectedDayTotals = () => {
     const dayTransactions = getSelectedDayTransactions()
-    
+
     const totalIncome = dayTransactions
       .filter(t => t.type === 'INCOME')
       .reduce((sum, t) => sum + t.amount, 0)
-      
+
     const totalExpense = dayTransactions
       .filter(t => t.type === 'EXPENSE')
       .reduce((sum, t) => sum + t.amount, 0)
-      
+
     return { totalIncome, totalExpense, net: totalIncome - totalExpense }
   }
 
@@ -245,15 +237,14 @@ export default function Calendar() {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('navigation.calendar')}</h1>
         <p className="text-gray-600 dark:text-gray-400">View your financial activity by date</p>
       </div>
-      
-      {/* Calendar Header */}
+
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             {format(currentDate, 'MMMM yyyy')}
           </h2>
         </div>
-        
+
         <div className="flex items-center space-x-2">
           <button
             onClick={goToToday}
@@ -277,33 +268,31 @@ export default function Calendar() {
           </button>
         </div>
       </div>
-      
-      {/* Calendar Grid */}
+
       <div className="mb-8">
         <div className="grid grid-cols-7 gap-px">
           {weekdays.map(day => (
-            <div 
-              key={day} 
+            <div
+              key={day}
               className="text-center py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800"
             >
               {day}
             </div>
           ))}
         </div>
-        
+
         <div className="grid grid-cols-7 gap-px bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
           {renderCalendarDays()}
         </div>
       </div>
-      
-      {/* Selected Day Details */}
+
       {selectedDate && (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
           <div className="p-6 border-b border-gray-200 dark:border-gray-700">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
               {t('calendar.transactionsFor', { date: format(selectedDate, 'MMMM d, yyyy') })}
             </h3>
-            
+
             <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg">
                 <p className="text-sm text-gray-600 dark:text-gray-400">{t('transactions.income')}</p>
@@ -311,19 +300,19 @@ export default function Calendar() {
                   {formatCurrency(totalIncome)}
                 </p>
               </div>
-              
+
               <div className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg">
                 <p className="text-sm text-gray-600 dark:text-gray-400">{t('transactions.expense')}</p>
                 <p className="text-lg font-medium text-red-600 dark:text-red-400">
                   {formatCurrency(totalExpense)}
                 </p>
               </div>
-              
+
               <div className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg">
                 <p className="text-sm text-gray-600 dark:text-gray-400">{t('transactions.net')}</p>
                 <p className={`text-lg font-medium ${
-                  net >= 0 
-                    ? 'text-green-600 dark:text-green-400' 
+                  net >= 0
+                    ? 'text-green-600 dark:text-green-400'
                     : 'text-red-600 dark:text-red-400'
                 }`}>
                   {formatCurrency(net)}
@@ -331,30 +320,30 @@ export default function Calendar() {
               </div>
             </div>
           </div>
-          
+
           {selectedDayTransactions.length > 0 ? (
             <div className="divide-y divide-gray-200 dark:divide-gray-700">
               {selectedDayTransactions.map(transaction => (
-                <div 
+                <div
                   key={transaction.id}
                   className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 >
                   <div className="flex items-center">
                     <div className={`p-2 rounded-full ${
-                      transaction.type === 'INCOME' 
-                        ? 'bg-green-100 dark:bg-green-900/30' 
+                      transaction.type === 'INCOME'
+                        ? 'bg-green-100 dark:bg-green-900/30'
                         : 'bg-red-100 dark:bg-red-900/30'
                     }`}>
                       <FiDollarSign className={`h-5 w-5 ${
-                        transaction.type === 'INCOME' 
-                          ? 'text-green-600 dark:text-green-400' 
+                        transaction.type === 'INCOME'
+                          ? 'text-green-600 dark:text-green-400'
                           : 'text-red-600 dark:text-red-400'
                       }`} />
                     </div>
                     <div className="ml-4">
                       <p className="text-sm font-medium text-gray-900 dark:text-white">{transaction.title}</p>
                       <div className="flex items-center">
-                        <span 
+                        <span
                           className="inline-block w-2 h-2 rounded-full mr-1.5"
                           style={{ backgroundColor: transaction.category.color }}
                         />
@@ -364,8 +353,8 @@ export default function Calendar() {
                   </div>
                   <div className="text-right">
                     <p className={`text-sm font-medium ${
-                      transaction.amount > 0 
-                        ? 'text-green-600 dark:text-green-400' 
+                      transaction.amount > 0
+                        ? 'text-green-600 dark:text-green-400'
                         : 'text-red-600 dark:text-red-400'
                     }`}>
                       {formatCurrency(Math.abs(transaction.amount))}

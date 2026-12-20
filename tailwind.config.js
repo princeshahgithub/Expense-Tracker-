@@ -1,4 +1,4 @@
-/** @type {import('tailwindcss').Config} */
+
 module.exports = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -32,7 +32,7 @@ module.exports = {
       },
       screens: {
         'xs': '475px',
-        // Default breakpoints
+
         'sm': '640px',
         'md': '768px',
         'lg': '1024px',

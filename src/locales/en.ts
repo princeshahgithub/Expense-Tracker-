@@ -99,7 +99,7 @@ export const en = {
       q2: 'How do I create a budget?',
       a2: 'Navigate to the Budget Planning page and click "Create Budget". Set your budget amount, period, and categories, then save.',
       q3: 'Can I export my financial data?',
-      a3: 'Yes! Go to Settings and look for the "Export Data" option to download your financial information.',
+      a3: 'Yes. Open Transactions, choose Export to Excel, set the date and category filters, and download the Excel file.',
       q4: 'How do I categorize my transactions?',
       a4: 'When adding or editing a transaction, you can select a category from the dropdown. You can also create custom categories in the Settings menu.',
       q5: 'Is my financial data secure?',

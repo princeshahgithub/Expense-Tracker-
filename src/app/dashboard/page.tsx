@@ -17,7 +17,6 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null)
   const [lastRefresh, setLastRefresh] = useState<number>(Date.now())
 
-  // Redirect to home if not authenticated
   useEffect(() => {
     if (status === 'unauthenticated') {
       router.push('/')
@@ -30,21 +29,21 @@ export default function Dashboard() {
         setLoading(true)
         const response = await fetch('/api/dashboard', {
           credentials: 'same-origin',
-          // Add cache-busting parameter to prevent browser caching
+
           headers: {
             'Cache-Control': 'no-cache',
             'Pragma': 'no-cache'
           }
         })
-        
+
         if (!response.ok) {
           throw new Error(`Failed to fetch dashboard data: ${response.status}`)
         }
-        
+
         const data = await response.json()
         setDashboardData(data)
       } catch (err) {
-        console.error('Error fetching dashboard data:', err)
+
         setError(err instanceof Error ? err.message : 'Failed to load dashboard data')
       } finally {
         setLoading(false)
@@ -52,7 +51,6 @@ export default function Dashboard() {
     }
   }
 
-  // Refresh dashboard data when component mounts or session changes
   useEffect(() => {
     if (status === 'authenticated') {
       fetchDashboardData()
@@ -81,7 +79,7 @@ export default function Dashboard() {
           {error}
         </div>
         <div className="text-center mt-4">
-          <button 
+          <button
             onClick={() => window.location.reload()}
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
           >
@@ -92,7 +90,6 @@ export default function Dashboard() {
     )
   }
 
-  // Default empty state when no data is available
   const summaryData = dashboardData?.summaryData || {
     totalBalance: 0,
     monthlyIncome: 0,
@@ -109,7 +106,7 @@ export default function Dashboard() {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome back, {session?.user?.name}</h1>
           <p className="text-gray-600 dark:text-gray-400">Here's what's happening with your finances</p>
         </div>
-        <button 
+        <button
           onClick={handleRefresh}
           className="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
           aria-label="Refresh dashboard data"
@@ -118,7 +115,6 @@ export default function Dashboard() {
         </button>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between">
@@ -181,10 +177,10 @@ export default function Dashboard() {
                 {Math.abs(summaryData.savingsRate).toFixed(1)}%
               </p>
               <p className="text-xs mt-1 text-gray-500 dark:text-gray-400">
-                {summaryData.savingsRate > 0 
-                  ? 'Saving money' 
-                  : summaryData.savingsRate < 0 
-                    ? 'Spending more than income' 
+                {summaryData.savingsRate > 0
+                  ? 'Saving money'
+                  : summaryData.savingsRate < 0
+                    ? 'Spending more than income'
                     : 'Breaking even'}
               </p>
             </div>
@@ -207,7 +203,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Recent Transactions */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Recent Transactions</h2>
@@ -215,7 +210,7 @@ export default function Dashboard() {
         {recentTransactions.length === 0 ? (
           <div className="p-12 text-center">
             <p className="text-gray-500 dark:text-gray-400 mb-4">No transactions found</p>
-            <Link 
+            <Link
               href="/transactions/new"
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
             >
@@ -225,15 +220,15 @@ export default function Dashboard() {
         ) : (
           <div className="divide-y divide-gray-200 dark:divide-gray-700">
             {recentTransactions.map((transaction: any) => (
-              <Link 
+              <Link
                 href={`/transactions/${transaction.id}`}
-                key={transaction.id} 
+                key={transaction.id}
                 className="p-6 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 <div className="flex items-center">
                   <div className={`p-2 rounded-full ${
-                    transaction.amount > 0 
-                      ? 'bg-green-100 dark:bg-green-900' 
+                    transaction.amount > 0
+                      ? 'bg-green-100 dark:bg-green-900'
                       : 'bg-red-100 dark:bg-red-900'
                   }`}>
                     {transaction.amount > 0 ? (
@@ -246,7 +241,7 @@ export default function Dashboard() {
                     <p className="text-sm font-medium text-gray-900 dark:text-white">{transaction.title}</p>
                     <div className="flex items-center">
                       {transaction.categoryColor && (
-                        <span 
+                        <span
                           className="inline-block w-2 h-2 rounded-full mr-1.5"
                           style={{ backgroundColor: transaction.categoryColor }}
                         />
@@ -257,8 +252,8 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <p className={`text-sm font-medium ${
-                    transaction.amount > 0 
-                      ? 'text-green-600 dark:text-green-400' 
+                    transaction.amount > 0
+                      ? 'text-green-600 dark:text-green-400'
                       : 'text-red-600 dark:text-red-400'
                   }`}>
                     {formatCurrency(Math.abs(transaction.amount))}

@@ -32,13 +32,12 @@ export default function Settings() {
     try {
       await updateSettings(formData)
       setSuccessMessage(t('common.settingsSaved'))
-      
-      // Auto-hide success message after 3 seconds
+
       setTimeout(() => {
         setSuccessMessage(null)
       }, 3000)
     } catch (error) {
-      console.error('Error saving settings:', error)
+
       setError(error instanceof Error ? error.message : 'Failed to save settings')
     } finally {
       setIsSaving(false)
