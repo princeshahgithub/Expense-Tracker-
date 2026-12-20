@@ -68,5 +68,34 @@ for (const bad of ["Dynamic Clicked Title", "clickedBar", "setClicked", "selectT
 check("no invented deviation " + bad, !html.includes(bad));
 }
 check("video palette", ["#0b1622", "#162636", "#2563eb", "#22c55e", "#ef4444", "#94a3b8"].every(function (c) { return html.includes(c); }));
+check("itr card gross parameter", script.includes("function itrCard(title, total, dedLabel, ded, taxable, basic, rebate, cls, gross)") && script.includes("money(gross)"));
+check("itr no arguments index", !script.includes("arguments["));
+check("money finite guard", script.includes("isFinite(amount) ? amount : 0"));
+function slabTax(taxable, slabs) {
+let tax = 0;
+let prev = 0;
+for (const [cap, rate] of slabs) {
+if (taxable > prev) tax += (Math.min(taxable, cap) - prev) * rate;
+prev = cap;
+}
+return tax;
+}
+const presetGross = 900000;
+const presetDed = 50000 + 10000 + 10000 + 11000;
+const presetOldTax = Math.round(slabTax(presetGross - presetDed, [[250000, 0], [500000, 0.05], [1000000, 0.2], [Infinity, 0.3]]) * 1.04);
+const presetNewTax = Math.round(slabTax(presetGross, [[300000, 0], [600000, 0.05], [900000, 0.1], [1200000, 0.15], [1500000, 0.2], [Infinity, 0.3]]) * 1.04);
+check("itr preset old exact 79352", presetOldTax === 79352);
+check("itr preset new exact 46800", presetNewTax === 46800);
+check("itr preset saving exact 32552", presetOldTax - presetNewTax === 32552);
+check("itr preset inputs", html.includes('id="itrSalary" type="number" min="0" step="1000" value="900000"') && html.includes('id="itr80c" type="number" min="0" step="1000" value="50000"'));
+const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+for (const phrase of ["Welcome to Expenso", "Sign In Sign Up", "Welcome back, PRINCE", "Balance &#8377;28,270.00", "Monthly Overview", "Spending Categories", "Quick Actions", "Recent Transactions", "Sign in to manage your finances and track your expenses", "Email address Password Sign in with Email Or continue with G Sign in with Google", "Don't have an account? Sign up"]) {
+check("video text " + phrase, text.includes(phrase));
+}
+check("blue sign up button", html.includes('<button class="btn" data-public="signup">Sign Up</button>') && html.includes(".btn{background:#2563eb"));
+check("white google button", html.includes(".googlebtn{width:100%;background:#fff") && html.includes('id="googleSigninBtn"'));
+for (const bad of ["Sign in with GitHub", "Continue with GitHub", "Sign up with GitHub", "githubbtn", "githubSignin"]) {
+check("no invented github auth " + bad, !html.includes(bad));
+}
 console.log(checks + " checks, " + failures + " failures");
 process.exit(failures ? 1 : 0);
