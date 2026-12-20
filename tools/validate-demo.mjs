@@ -15,7 +15,7 @@ const required = [
 "Monthly Trend", "Category Distribution", "Top Categories", "Time pass", "Synced",
 "Update Progress", "Old versus new", "Section 80C", "Section 80D", "HRA exemption",
 "Home loan interest", "Currency", "Date Format", "Language", "Help &amp; Support",
-"Dynamic Clicked Title", "khana", "10000", "Sugarcane juice", "29.99", "Rent",
+"khana", "10000", "Sugarcane juice", "29.99", "Rent",
 "Website dev project", "3400", "Static sample-data demo", "cannot run on GitHub Pages",
 "Export to CSV", "expenso-transactions.xls", "expenso-transactions.csv",
 "data-view=\"dashboard\"", "data-view=\"transactions\"", "data-view=\"analytics\"",
@@ -37,5 +37,9 @@ check("itr cess", script.includes("1.04"));
 check("budget sync recompute", script.includes("spentForCategory"));
 check("calendar nav", script.includes("calPrev") && script.includes("calNext"));
 check("settings conversion", script.includes("RATES") && script.includes("saveSettingsBtn"));
+for (const bad of ["Dynamic Clicked Title", "clickedBar", "linear-gradient", "#ff4081", "#00e676", "#00e5ff", "#22d3ee", "#38bdf8"]) {
+check("no invented deviation " + bad, !html.includes(bad));
+}
+check("video palette", ["#0b1622", "#162636", "#2563eb", "#22c55e", "#ef4444", "#94a3b8"].every(function (c) { return html.includes(c); }));
 console.log(checks + " checks, " + failures + " failures");
 process.exit(failures ? 1 : 0);
