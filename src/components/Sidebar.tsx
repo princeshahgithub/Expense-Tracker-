@@ -6,12 +6,12 @@ import { usePathname } from 'next/navigation'
 import { useTranslation } from '@/contexts/TranslationContext'
 import { TranslationPath } from '@/locales'
 import { useSession } from 'next-auth/react'
-import { 
-  FiHome, 
-  FiPieChart, 
-  FiSettings, 
-  FiCalendar, 
-  FiDollarSign, 
+import {
+  FiHome,
+  FiPieChart,
+  FiSettings,
+  FiCalendar,
+  FiDollarSign,
   FiMenu,
   FiX,
   FiCreditCard,
@@ -54,28 +54,25 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
   const [expandedMenus, setExpandedMenus] = React.useState<string[]>([])
   const { t } = useTranslation()
 
-  // Toggle submenu expansion
   const toggleSubmenu = (name: string) => {
-    setExpandedMenus(prev => 
-      prev.includes(name) 
-        ? prev.filter(item => item !== name) 
+    setExpandedMenus(prev =>
+      prev.includes(name)
+        ? prev.filter(item => item !== name)
         : [...prev, name]
     )
   }
 
-  // Public navigation items for unauthenticated users
   const publicNavItems: NavItem[] = [
     { icon: FiHome, name: 'Home', path: '/' },
     { icon: FiInfo, name: 'Features', path: '/#features' },
     { icon: FiHelpCircle, name: 'Help', path: '/#help' },
   ]
-  
-  // Navigation items for authenticated users
+
   const navItems: NavItem[] = [
     { icon: FiBarChart2, name: 'dashboard', path: '/dashboard' },
-    { 
-      icon: FiCreditCard, 
-      name: 'transactions', 
+    {
+      icon: FiCreditCard,
+      name: 'transactions',
       path: '/transactions',
       hasSubmenu: true,
       submenu: [
@@ -90,8 +87,7 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
     { icon: FiSettings, name: 'settings', path: '/settings' },
     { icon: FiHelpCircle, name: 'Help', path: '/help' }
   ]
-  
-  // Display either public or authenticated navigation items based on auth status
+
   const navigationItems = status === 'authenticated' ? navItems : publicNavItems
 
   if (mobile) {
@@ -101,24 +97,23 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
           {navigationItems.map((item) => {
             const isActive = pathname === item.path
             const Icon = item.icon
-            
-            // For public items without translation keys
-            const itemName = item.name.startsWith('dashboard') || 
-                           item.name.startsWith('transactions') || 
-                           item.name.startsWith('analytics') || 
-                           item.name.startsWith('calendar') || 
-                           item.name.startsWith('budgetPlanning') || 
+
+            const itemName = item.name.startsWith('dashboard') ||
+                           item.name.startsWith('transactions') ||
+                           item.name.startsWith('analytics') ||
+                           item.name.startsWith('calendar') ||
+                           item.name.startsWith('budgetPlanning') ||
                            item.name.startsWith('settings') ||
                            item.name === 'ITR Overview'
               ? item.name === 'ITR Overview' ? 'ITR' : t(`navigation.${item.name}` as TranslationPath)
               : item.name
-            
+
             return (
               <Link
                 key={item.path}
                 href={item.path}
                 className={`flex items-center justify-center p-2 rounded-full ${
-                  isActive 
+                  isActive
                     ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
                     : 'text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400'
                 }`}
@@ -135,7 +130,6 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
 
   return (
     <div className={`${isCollapsed ? 'w-16' : 'w-64'} bg-white dark:bg-gray-800 h-screen overflow-y-auto transition-width duration-300 flex flex-col border-r border-gray-200 dark:border-gray-700`}>
-      {/* Sidebar Header with Collapse Button */}
       <div className="h-16 flex items-center justify-between px-4">
         {!isCollapsed && (
           <span className="text-gray-800 dark:text-white font-semibold">Menu</span>
@@ -152,22 +146,21 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
       <nav className="flex-1 overflow-y-auto py-4">
         <ul className="space-y-1 px-2">
           {navigationItems.map((item) => {
-            const isActive = pathname === item.path || 
+            const isActive = pathname === item.path ||
                             (item.hasSubmenu && item.submenu?.some(subItem => pathname === subItem.path))
             const Icon = item.icon
             const isExpanded = expandedMenus.includes(item.name)
-            
-            // For public items without translation keys
-            const itemName = item.name.startsWith('dashboard') || 
-                          item.name.startsWith('transactions') || 
-                          item.name.startsWith('analytics') || 
-                          item.name.startsWith('calendar') || 
-                          item.name.startsWith('budgetPlanning') || 
+
+            const itemName = item.name.startsWith('dashboard') ||
+                          item.name.startsWith('transactions') ||
+                          item.name.startsWith('analytics') ||
+                          item.name.startsWith('calendar') ||
+                          item.name.startsWith('budgetPlanning') ||
                           item.name.startsWith('settings') ||
                           item.name === 'ITR Overview'
               ? item.name === 'ITR Overview' ? 'ITR' : t(`navigation.${item.name}` as TranslationPath)
               : item.name
-            
+
             return (
               <li key={item.path} className={item.hasSubmenu ? 'mb-1' : ''}>
                 {item.hasSubmenu ? (
@@ -175,7 +168,7 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
                     <button
                       onClick={() => !isCollapsed && toggleSubmenu(item.name)}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium ${
-                        isActive 
+                        isActive
                           ? 'bg-gray-100 dark:bg-gray-700 text-blue-600 dark:text-blue-400'
                           : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400'
                       }`}
@@ -185,24 +178,24 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
                         {!isCollapsed && <span>{itemName}</span>}
                       </div>
                       {!isCollapsed && (
-                        isExpanded ? 
-                          <FiChevronDown className="h-4 w-4" /> : 
+                        isExpanded ?
+                          <FiChevronDown className="h-4 w-4" /> :
                           <FiChevronRight className="h-4 w-4" />
                       )}
                     </button>
-                    
+
                     {!isCollapsed && isExpanded && item.submenu && (
                       <ul className="mt-1 pl-10 space-y-1">
                         {item.submenu.map(subItem => {
                           const SubIcon = subItem.icon
                           const isSubActive = pathname === subItem.path
-                          
+
                           return (
                             <li key={subItem.path}>
                               <Link
                                 href={subItem.path}
                                 className={`flex items-center px-3 py-2 rounded-md text-sm ${
-                                  isSubActive 
+                                  isSubActive
                                     ? 'text-blue-600 dark:text-blue-400 font-medium'
                                     : 'text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400'
                                 }`}
@@ -220,7 +213,7 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
                   <Link
                     href={item.path}
                     className={`flex items-center px-3 py-2 rounded-md text-sm font-medium ${
-                      isActive 
+                      isActive
                         ? 'bg-gray-100 dark:bg-gray-700 text-blue-600 dark:text-blue-400'
                         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400'
                     }`}
@@ -235,8 +228,7 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
           })}
         </ul>
       </nav>
-      
-      {/* Show promotional content for unauthenticated users */}
+
       {status === 'unauthenticated' && !mobile && !isCollapsed && (
         <div className="mt-10 mx-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
           <h3 className="text-sm font-medium text-blue-800 dark:text-blue-300">Ready to get started?</h3>
@@ -244,7 +236,7 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
             Create an account to start tracking your expenses and managing your finances.
           </p>
           <div className="mt-3">
-            <Link 
+            <Link
               href="/auth/signup"
               className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500"
             >

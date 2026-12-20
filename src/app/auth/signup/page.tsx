@@ -30,23 +30,21 @@ export default function SignUp() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    
-    // Validate passwords match
+
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match')
       return
     }
-    
-    // Validate password strength (at least 8 characters)
+
     if (formData.password.length < 8) {
       setError('Password must be at least 8 characters long')
       return
     }
-    
+
     setIsLoading(true)
-    
+
     try {
-      // Register user
+
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: {
@@ -58,28 +56,26 @@ export default function SignUp() {
           password: formData.password
         })
       })
-      
+
       if (!response.ok) {
         const data = await response.json()
         throw new Error(data.error || 'Registration failed')
       }
-      
-      // Auto sign in after successful registration
+
       const result = await signIn('credentials', {
         email: formData.email,
         password: formData.password,
         redirect: false
       })
-      
+
       if (result?.error) {
         throw new Error(result.error)
       }
-      
-      // Redirect to dashboard on success
+
       router.push('/dashboard')
-      
+
     } catch (err) {
-      console.error('Registration error:', err)
+
       setError(err instanceof Error ? err.message : 'Registration failed')
     } finally {
       setIsLoading(false)
@@ -100,13 +96,13 @@ export default function SignUp() {
             Join Expenso to manage your finances
           </p>
         </div>
-        
+
         {error && (
           <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 p-4 rounded-lg text-sm">
             {error}
           </div>
         )}
-        
+
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>
@@ -129,7 +125,7 @@ export default function SignUp() {
                 />
               </div>
             </div>
-            
+
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Email address
@@ -151,7 +147,7 @@ export default function SignUp() {
                 />
               </div>
             </div>
-            
+
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Password
@@ -184,7 +180,7 @@ export default function SignUp() {
                 </button>
               </div>
             </div>
-            
+
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Confirm Password
@@ -229,7 +225,7 @@ export default function SignUp() {
             </button>
           </div>
         </form>
-        
+
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Already have an account?{' '}

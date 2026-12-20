@@ -15,18 +15,18 @@ export default function SignIn() {
     email: '',
     password: ''
   })
-  
+
   useEffect(() => {
     const fetchProviders = async () => {
       try {
         const fetchedProviders = await getProviders() as Record<string, ClientSafeProvider>
         setProviders(fetchedProviders)
       } catch (err) {
-        console.error("Error fetching auth providers:", err)
+
         setError("Could not load authentication providers")
       }
     }
-    
+
     fetchProviders()
   }, [])
 
@@ -34,36 +34,30 @@ export default function SignIn() {
     e.preventDefault()
     setError(null)
     setIsLoading(true)
-    
+
     try {
       if (!formData.email || !formData.password) {
         throw new Error('Email and password are required')
       }
-      
-      console.log('Attempting to sign in with credentials:', { email: formData.email })
-      
+
       const result = await signIn('credentials', {
         email: formData.email,
         password: formData.password,
         redirect: false
       })
-      
-      console.log('Sign in result:', result)
-      
+
       if (!result) {
         throw new Error('Authentication failed - no result returned')
       }
-      
+
       if (result.error) {
         throw new Error(`Authentication error: ${result.error}`)
       }
-      
-      // Redirect to dashboard on successful login
-      console.log('Authentication successful, redirecting to dashboard')
+
       router.push('/dashboard')
-      
+
     } catch (error) {
-      console.error('Login error:', error)
+
       setError(error instanceof Error ? error.message : 'Authentication failed')
     } finally {
       setIsLoading(false)
@@ -76,14 +70,13 @@ export default function SignIn() {
       setError(null)
       await signIn(providerId, { callbackUrl: "/dashboard" })
     } catch (err) {
-      console.error(`Error signing in with ${providerId}:`, err)
+
       setError("Authentication failed. Please try again.")
     } finally {
       setIsLoading(false)
     }
   }
 
-  // Helper function to get provider icon
   const getProviderIcon = (providerId: string) => {
     switch (providerId) {
       case 'google':
@@ -106,7 +99,6 @@ export default function SignIn() {
     }
   }
 
-  // Helper function to get provider button styles
   const getProviderButtonStyles = (providerId: string) => {
     switch (providerId) {
       case 'google':
@@ -142,14 +134,13 @@ export default function SignIn() {
             Sign in to manage your finances and track your expenses
           </p>
         </div>
-        
+
         {error && (
           <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 p-4 rounded-lg text-sm">
             {error}
           </div>
         )}
-        
-        {/* Email/Password Sign In Form */}
+
         <form className="mt-8 space-y-6" onSubmit={handleCredentialsLogin}>
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
@@ -202,8 +193,7 @@ export default function SignIn() {
             </button>
           </div>
         </form>
-        
-        {/* OAuth Providers */}
+
         <div className="mt-6">
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
@@ -232,7 +222,7 @@ export default function SignIn() {
               ))}
           </div>
         </div>
-        
+
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Don't have an account?{' '}
@@ -241,7 +231,7 @@ export default function SignIn() {
             </Link>
           </p>
         </div>
-        
+
         <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-center">
             <div className="text-sm">
@@ -259,7 +249,7 @@ export default function SignIn() {
           </div>
         </div>
       </div>
-      
+
       <div className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">
         © {new Date().getFullYear()} Expenso. All rights reserved.
       </div>

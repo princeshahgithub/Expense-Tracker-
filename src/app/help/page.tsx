@@ -11,10 +11,9 @@ interface FAQItemProps {
   answer: string;
 }
 
-// Guide item component for collapsible guides
 const GuideItem = ({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false)
-  
+
   return (
     <div className="border border-gray-200 dark:border-gray-700 rounded-lg mb-4">
       <button
@@ -45,7 +44,6 @@ const GuideItem = ({ title, icon, children }: { title: string; icon: React.React
   )
 }
 
-// FAQ component with toggle functionality
 const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
   const [isOpen, setIsOpen] = useState(false)
 
@@ -77,7 +75,7 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
 export default function HelpPage() {
   const { data: session, status } = useSession()
   const { t } = useTranslation()
-  
+
   if (status === 'loading') {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -85,30 +83,30 @@ export default function HelpPage() {
       </div>
     )
   }
-  
+
   const faqs = [
-    { 
-      question: t('help.faqs.q1' as any), 
-      answer: t('help.faqs.a1' as any) 
+    {
+      question: t('help.faqs.q1' as any),
+      answer: t('help.faqs.a1' as any)
     },
-    { 
-      question: t('help.faqs.q2' as any), 
-      answer: t('help.faqs.a2' as any) 
+    {
+      question: t('help.faqs.q2' as any),
+      answer: t('help.faqs.a2' as any)
     },
-    { 
-      question: t('help.faqs.q3' as any), 
-      answer: t('help.faqs.a3' as any) 
+    {
+      question: t('help.faqs.q3' as any),
+      answer: t('help.faqs.a3' as any)
     },
-    { 
-      question: t('help.faqs.q4' as any), 
-      answer: t('help.faqs.a4' as any) 
+    {
+      question: t('help.faqs.q4' as any),
+      answer: t('help.faqs.a4' as any)
     },
-    { 
-      question: t('help.faqs.q5' as any), 
-      answer: t('help.faqs.a5' as any) 
+    {
+      question: t('help.faqs.q5' as any),
+      answer: t('help.faqs.a5' as any)
     },
   ]
-  
+
   return (
     <div className="container-responsive section-padding">
       <div className="text-center mb-8">
@@ -120,13 +118,13 @@ export default function HelpPage() {
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{t('help.title' as any)}</h1>
         <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">{t('help.description' as any)}</p>
       </div>
-      
+
       <div className="mb-12">
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">User Guides</h2>
-          
-          <GuideItem 
-            title="Getting Started with Expenso" 
+
+          <GuideItem
+            title="Getting Started with Expenso"
             icon={<FiBook className="h-5 w-5" />}
           >
             <ol className="space-y-4 list-decimal pl-5">
@@ -144,9 +142,9 @@ export default function HelpPage() {
               </li>
             </ol>
           </GuideItem>
-          
-          <GuideItem 
-            title="Managing Transactions" 
+
+          <GuideItem
+            title="Managing Transactions"
             icon={<FiCreditCard className="h-5 w-5" />}
           >
             <ol className="space-y-4 list-decimal pl-5">
@@ -167,9 +165,9 @@ export default function HelpPage() {
               </li>
             </ol>
           </GuideItem>
-          
-          <GuideItem 
-            title="Using Analytics" 
+
+          <GuideItem
+            title="Using Analytics"
             icon={<FiPieChart className="h-5 w-5" />}
           >
             <ol className="space-y-4 list-decimal pl-5">
@@ -187,9 +185,9 @@ export default function HelpPage() {
               </li>
             </ol>
           </GuideItem>
-          
-          <GuideItem 
-            title="Creating and Managing Budgets" 
+
+          <GuideItem
+            title="Creating and Managing Budgets"
             icon={<FiTarget className="h-5 w-5" />}
           >
             <ol className="space-y-4 list-decimal pl-5">
@@ -210,9 +208,9 @@ export default function HelpPage() {
               </li>
             </ol>
           </GuideItem>
-          
-          <GuideItem 
-            title="Using the Calendar View" 
+
+          <GuideItem
+            title="Using the Calendar View"
             icon={<FiCalendar className="h-5 w-5" />}
           >
             <ol className="space-y-4 list-decimal pl-5">
@@ -230,9 +228,9 @@ export default function HelpPage() {
               </li>
             </ol>
           </GuideItem>
-          
-          <GuideItem 
-            title="ITR Overview Tools" 
+
+          <GuideItem
+            title="ITR Overview Tools"
             icon={<FiFileText className="h-5 w-5" />}
           >
             <ol className="space-y-4 list-decimal pl-5">
@@ -255,7 +253,7 @@ export default function HelpPage() {
           </GuideItem>
         </div>
       </div>
-      
+
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 mb-8">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{t('help.faqTitle' as any)}</h2>
         <div className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -264,7 +262,7 @@ export default function HelpPage() {
           ))}
         </div>
       </div>
-      
+
       <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-6">
         <div className="md:flex items-center justify-between">
           <div>
@@ -285,5 +283,6 @@ export default function HelpPage() {
           </div>
         </div>
       </div>
+    </div>
   )
-} 
+}

@@ -1,4 +1,4 @@
-/** @type {import('next').NextConfig} */
+
 const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
@@ -13,7 +13,7 @@ const nextConfig = {
     unoptimized: true,
     domains: ['localhost'],
   },
-  // Ensure static assets in the public folder are served correctly
+
   assetPrefix: '',
   output: 'standalone',
 }

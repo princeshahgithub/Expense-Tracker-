@@ -13,18 +13,17 @@ export type NestedTranslationKeys<T> = {
 
 export type TranslationPath = NestedTranslationKeys<typeof en>
 
-// Helper function to get nested translation values
 export function getTranslationValue(obj: any, path: string): string {
   const keys = path.split('.')
   let result = obj
-  
+
   for (const key of keys) {
     if (result && typeof result === 'object' && key in result) {
       result = result[key]
     } else {
-      return path // Return path as fallback if translation not found
+      return path
     }
   }
-  
+
   return result
 } 

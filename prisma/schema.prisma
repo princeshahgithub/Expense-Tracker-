@@ -1,5 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
 
 generator client {
   provider = "prisma-client-js"
@@ -16,7 +15,7 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   image         String?
-  password      String?   // Added for credentials auth
+  password      String?
   accounts      Account[]
   sessions      Session[]
   transactions  Transaction[]
@@ -58,12 +57,12 @@ model Transaction {
   id          String    @id @default(cuid())
   title       String
   amount      Float
-  type        String    // "INCOME" or "EXPENSE"
+  type        String
   date        DateTime
   categoryId  String
   userId      String
   isRecurring Boolean   @default(false)
-  frequency   String?   // "DAILY", "WEEKLY", "MONTHLY", "YEARLY"
+  frequency   String?
   nextDueDate DateTime?
   notes       String?
   currency    String    @default("INR")
@@ -77,9 +76,9 @@ model Category {
   id           String        @id @default(cuid())
   name         String
   userId       String
-  type         String        // "INCOME" or "EXPENSE"
-  color        String?       // For UI representation
-  icon         String?       // Icon name for the category
+  type         String
+  color        String?
+  icon         String?
   transactions Transaction[]
   budgets      Budget[]
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -95,7 +94,7 @@ model Budget {
   amount     Float
   categoryId String
   userId     String
-  period     String   // "MONTHLY", "YEARLY", "WEEKLY", "CUSTOM"
+  period     String
   startDate  DateTime
   endDate    DateTime?
   notes      String?
@@ -113,9 +112,9 @@ model Goal {
   targetDate   DateTime?
   userId       String
   description  String?
-  priority     String?   // "HIGH", "MEDIUM", "LOW"
+  priority     String?
   status       String    @default("IN_PROGRESS") // "IN_PROGRESS", "COMPLETED", "ABANDONED"
-  category     String?   // e.g., "Savings", "Debt Repayment", "Investment", "Purchase", etc.
+  category     String?
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
@@ -132,7 +131,7 @@ model VerificationToken {
 model UserSettings {
   id                  String   @id @default(cuid())
   userId              String   @unique
-  currency            String   @default("USD")
+  currency            String   @default("INR")
   theme               String   @default("system")
   dateFormat          String   @default("MM/DD/YYYY")
   notificationsEnabled Boolean  @default(true)
