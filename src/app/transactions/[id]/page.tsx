@@ -22,8 +22,7 @@ export default function TransactionDetailPage() {
   const [isEditing, setIsEditing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-  
-  // Form state
+
   const [formData, setFormData] = useState({
     title: '',
     amount: '',
@@ -40,7 +39,6 @@ export default function TransactionDetailPage() {
       fetchTransaction()
       fetchCategories()
 
-      // Check if edit mode is activated from the URL
       const editMode = searchParams.get('edit') === 'true'
       setIsEditing(editMode)
     }
@@ -49,33 +47,28 @@ export default function TransactionDetailPage() {
   const fetchTransaction = async () => {
     try {
       setLoading(true)
-      console.log(`Fetching transaction with ID: ${params.id}`)
+
       const response = await fetch(`/api/transactions/${params.id}`)
-      
-      console.log(`API response status: ${response.status}`)
-      
+
       if (!response.ok) {
         const errorData = await response.json()
-        console.error(`API error response:`, errorData)
-        
+
         if (response.status === 404) {
           setError(`Transaction not found. ID: ${params.id}`)
           return
         }
-        
+
         throw new Error(errorData.error || `Failed to fetch transaction: ${response.status}`)
       }
-      
+
       const data = await response.json()
-      console.log('Transaction data received:', data)
-      
+
       if (!data || !data.id) {
         throw new Error('Invalid transaction data received')
       }
-      
+
       setTransaction(data)
-      
-      // Initialize form data
+
       setFormData({
         title: data.title,
         amount: data.amount.toString(),
@@ -87,7 +80,7 @@ export default function TransactionDetailPage() {
         frequency: data.frequency || 'MONTHLY',
       })
     } catch (error) {
-      console.error('Error fetching transaction:', error)
+
       setError(error instanceof Error ? error.message : 'Failed to load transaction details')
     } finally {
       setLoading(false)
@@ -100,12 +93,11 @@ export default function TransactionDetailPage() {
       if (!response.ok) {
         throw new Error('Failed to load categories')
       }
-      
+
       const data = await response.json()
       setCategories(data)
     } catch (error) {
-      console.error('Error loading categories:', error)
-      // Don't set main error state, just log to console
+
     }
   }
 
@@ -113,8 +105,8 @@ export default function TransactionDetailPage() {
     const { name, value, type } = e.target
     setFormData(prev => ({
       ...prev,
-      [name]: type === 'checkbox' 
-        ? (e.target as HTMLInputElement).checked 
+      [name]: type === 'checkbox'
+        ? (e.target as HTMLInputElement).checked
         : value
     }))
   }
@@ -139,32 +131,31 @@ export default function TransactionDetailPage() {
 
       if (!response.ok) {
         let errorMessage = `Failed to update transaction: ${response.status}`
-        
+
         try {
           const errorData = await response.json()
           if (errorData.error) {
             errorMessage = errorData.error
             if (errorData.details) {
-              const detailMessages = Array.isArray(errorData.details) 
+              const detailMessages = Array.isArray(errorData.details)
                 ? errorData.details.map((d: any) => d.message).join(', ')
                 : JSON.stringify(errorData.details)
-              
+
               errorMessage = `${errorMessage}: ${detailMessages}`
             }
           }
         } catch (e) {
-          // If response isn't JSON, use the status text
+
           errorMessage = await response.text() || errorMessage
         }
-        
+
         throw new Error(errorMessage)
       }
 
-      // After successful save, redirect to transactions page
       router.push('/transactions')
-      
+
     } catch (error) {
-      console.error('Error updating transaction:', error)
+
       setError(error instanceof Error ? error.message : 'An error occurred')
       setIsSubmitting(false)
     }
@@ -177,7 +168,7 @@ export default function TransactionDetailPage() {
 
     try {
       setIsDeleting(true)
-      
+
       const response = await fetch(`/api/transactions/${params.id}`, {
         method: 'DELETE',
       })
@@ -187,10 +178,9 @@ export default function TransactionDetailPage() {
         throw new Error(errorData.error || 'Failed to delete transaction')
       }
 
-      // Redirect back to transactions list after successful deletion
       router.push('/transactions')
     } catch (error) {
-      console.error('Error deleting transaction:', error)
+
       setError(error instanceof Error ? error.message : 'An error occurred while deleting')
       setIsDeleting(false)
     }
@@ -234,17 +224,17 @@ export default function TransactionDetailPage() {
   }
 
   if (!transaction) {
-    // If the transaction is not found after loading, redirect to transactions list
+
     useEffect(() => {
       if (!loading && !transaction && error) {
         const timer = setTimeout(() => {
           router.push('/transactions');
-        }, 3000); // Redirect after 3 seconds
-        
+        }, 3000);
+
         return () => clearTimeout(timer);
       }
     }, [loading, transaction, error, router]);
-    
+
     return (
       <div className="container mx-auto px-4 py-8 text-gray-900 dark:text-white">
         <div className="max-w-2xl mx-auto text-center">
@@ -264,17 +254,17 @@ export default function TransactionDetailPage() {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             {isEditing ? 'Edit Transaction' : 'Transaction Details'}
           </h1>
-          
+
           {!isEditing && (
             <div className="flex space-x-2">
-              <button 
+              <button
                 onClick={() => setIsEditing(true)}
                 className="inline-flex items-center px-3 py-2 border border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <FiEdit2 className="w-4 h-4 mr-1" />
                 Edit
               </button>
-              
+
               <button
                 onClick={handleDelete}
                 disabled={isDeleting}
@@ -286,7 +276,7 @@ export default function TransactionDetailPage() {
             </div>
           )}
         </div>
-        
+
         {error && (
           <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 p-4 rounded-lg mb-6 border border-red-200 dark:border-red-800">
             <p className="font-medium">Error Details:</p>
@@ -338,7 +328,7 @@ export default function TransactionDetailPage() {
                 value={formData.type}
                 onChange={(e) => {
                   handleInputChange(e)
-                  // Reset category when type changes
+
                   if (e.target.value !== formData.type) {
                     setFormData(prev => ({ ...prev, categoryId: '' }))
                   }
@@ -466,25 +456,25 @@ export default function TransactionDetailPage() {
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Title</span>
                 <span className="text-sm font-semibold text-gray-900 dark:text-white">{transaction.title}</span>
               </div>
-              
+
               <div className="flex justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Amount</span>
                 <span className={`text-sm font-semibold ${
-                  transaction.type === 'INCOME' 
-                    ? 'text-green-600 dark:text-green-400' 
+                  transaction.type === 'INCOME'
+                    ? 'text-green-600 dark:text-green-400'
                     : 'text-red-600 dark:text-red-400'
                 }`}>
                   {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
                 </span>
               </div>
-              
+
               <div className="flex justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Type</span>
                 <span className="text-sm font-semibold text-gray-900 dark:text-white">
                   {transaction.type === 'INCOME' ? 'Income' : 'Expense'}
                 </span>
               </div>
-              
+
               <div className="flex justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Category</span>
                 <div className="flex items-center">
@@ -497,28 +487,28 @@ export default function TransactionDetailPage() {
                   </span>
                 </div>
               </div>
-              
+
               <div className="flex justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Date</span>
                 <span className="text-sm font-semibold text-gray-900 dark:text-white">
                   {formatDate(transaction.date)}
                 </span>
               </div>
-              
+
               {transaction.notes && (
                 <div className="border-b border-gray-200 dark:border-gray-700 pb-3">
                   <span className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Notes</span>
                   <p className="text-sm text-gray-900 dark:text-white whitespace-pre-line">{transaction.notes}</p>
                 </div>
               )}
-              
+
               <div className="flex justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
                 <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Recurring</span>
                 <span className="text-sm font-semibold text-gray-900 dark:text-white">
                   {transaction.isRecurring ? 'Yes' : 'No'}
                 </span>
               </div>
-              
+
               {transaction.isRecurring && transaction.frequency && (
                 <div className="flex justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
                   <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Frequency</span>
@@ -528,7 +518,7 @@ export default function TransactionDetailPage() {
                 </div>
               )}
             </div>
-            
+
             <div className="mt-6">
               <Link href="/transactions" className="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300">
                 ← Back to Transactions

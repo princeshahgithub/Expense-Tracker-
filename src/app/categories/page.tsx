@@ -37,15 +37,15 @@ export default function CategoriesPage() {
     try {
       setLoading(true)
       const response = await fetch('/api/categories')
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch categories')
       }
-      
+
       const data = await response.json()
       setCategories(data)
     } catch (error) {
-      console.error('Error:', error)
+
       setError('Failed to load categories')
     } finally {
       setLoading(false)
@@ -58,7 +58,7 @@ export default function CategoriesPage() {
     setIsSubmitting(true)
 
     try {
-      // Validate form data
+
       if (!newCategory.name.trim()) {
         throw new Error('Name is required')
       }
@@ -80,17 +80,16 @@ export default function CategoriesPage() {
         throw new Error(errorData.error || errorData.message || 'Failed to create category')
       }
 
-      // Reset form and refresh categories
       setNewCategory({
         name: '',
         color: '#F87171',
         type: 'EXPENSE',
         icon: '',
       })
-      
+
       await fetchCategories()
     } catch (error) {
-      console.error('Error creating category:', error)
+
       setFormError(error instanceof Error ? error.message : 'An error occurred')
     } finally {
       setIsSubmitting(false)
@@ -115,7 +114,7 @@ export default function CategoriesPage() {
 
       await fetchCategories()
     } catch (error) {
-      console.error('Error deleting category:', error)
+
       alert('Failed to delete category')
     }
   }
@@ -149,13 +148,13 @@ export default function CategoriesPage() {
         <div>
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Add New Category</h2>
-            
+
             {formError && (
               <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 p-4 rounded-lg mb-4">
                 {formError}
               </div>
             )}
-            
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
@@ -170,7 +169,7 @@ export default function CategoriesPage() {
                   required
                 />
               </div>
-              
+
               <div>
                 <label htmlFor="color" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
                   Color
@@ -198,7 +197,7 @@ export default function CategoriesPage() {
                   />
                 </div>
               </div>
-              
+
               <div>
                 <label htmlFor="type" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
                   Type
@@ -214,7 +213,7 @@ export default function CategoriesPage() {
                   <option value="INCOME">Income</option>
                 </select>
               </div>
-              
+
               <div>
                 <label htmlFor="icon" className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-200">
                   Icon (optional)
@@ -228,7 +227,7 @@ export default function CategoriesPage() {
                   placeholder="e.g. FiHome, FiDollarSign"
                 />
               </div>
-              
+
               <button
                 type="submit"
                 className="btn-primary w-full"
@@ -239,13 +238,13 @@ export default function CategoriesPage() {
             </form>
           </div>
         </div>
-        
+
         <div>
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white p-6 border-b border-gray-200 dark:border-gray-700">
               Your Categories
             </h2>
-            
+
             {error ? (
               <div className="p-6 text-center">
                 <p className="text-red-500 dark:text-red-400">{error}</p>
@@ -270,7 +269,7 @@ export default function CategoriesPage() {
                         </p>
                       </div>
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleDelete(category.id)}

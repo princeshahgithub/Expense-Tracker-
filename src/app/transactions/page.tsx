@@ -61,7 +61,7 @@ export default function TransactionsPage() {
       const data = await response.json()
       setTransactions(data)
     } catch (error) {
-      console.error('Error:', error)
+
       setError('Failed to load transactions')
     } finally {
       setLoading(false)
@@ -88,10 +88,9 @@ export default function TransactionsPage() {
         throw new Error(errorData.error || 'Failed to delete transaction')
       }
 
-      // Trigger a refresh rather than calling fetchTransactions directly
       setLastRefresh(Date.now())
     } catch (error) {
-      console.error('Error deleting transaction:', error)
+
       alert(error instanceof Error ? error.message : 'An error occurred while deleting')
     } finally {
       setIsDeleting(false)
@@ -108,10 +107,9 @@ export default function TransactionsPage() {
     return true
   })
 
-  // Store filtered transactions in localStorage for export feature
   useEffect(() => {
     if (filteredTransactions.length > 0) {
-      // Convert the filteredTransactions to a simple format that can be easily JSON serialized
+
       const exportableTransactions = filteredTransactions.map(tx => ({
         id: tx.id,
         date: tx.date,
@@ -121,8 +119,7 @@ export default function TransactionsPage() {
         amount: tx.amount,
         type: tx.type
       }));
-      
-      // Store in localStorage for the export feature to access
+
       localStorage.setItem('currentTransactions', JSON.stringify(exportableTransactions));
     }
   }, [filteredTransactions]);
@@ -206,7 +203,7 @@ export default function TransactionsPage() {
         {filteredTransactions.length === 0 ? (
           <div className="p-6 sm:p-12 text-center">
             <p className="text-gray-500 dark:text-gray-400 mb-4">No transactions found</p>
-            <Link 
+            <Link
               href="/transactions/new"
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
             >
@@ -235,7 +232,7 @@ export default function TransactionsPage() {
                       {transaction.title}
                     </td>
                     <td className="hidden sm:table-cell px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-opacity-50" 
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-opacity-50"
                         style={{
                           backgroundColor: `${transaction.category.color}20`,
                           color: transaction.category.color
@@ -249,8 +246,8 @@ export default function TransactionsPage() {
                     </td>
                     <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm">
                       <div className="flex items-center justify-end space-x-3">
-                        <Link 
-                          href={`/transactions/${transaction.id}?edit=true`} 
+                        <Link
+                          href={`/transactions/${transaction.id}?edit=true`}
                           className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center"
                           title="Edit transaction"
                           aria-label="Edit transaction"

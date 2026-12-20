@@ -44,17 +44,14 @@ export default function RootLayout({
           <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
             <Navbar />
             <div className="flex flex-col md:flex-row">
-              {/* Desktop sidebar */}
               <div className="hidden md:block">
                 <Sidebar />
               </div>
-              
-              {/* Main content */}
+
               <div className="flex-1 p-4 sm:p-6 pb-20 md:pb-6">
                 {children}
               </div>
-              
-              {/* Mobile sidebar - bottom navigation */}
+
               <div className="block md:hidden">
                 <Sidebar mobile={true} />
               </div>

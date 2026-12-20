@@ -17,7 +17,6 @@ export default function Navbar() {
   const mobileMenuRef = useRef<HTMLDivElement>(null)
   const { t } = useTranslation()
 
-  // Close menus when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -41,23 +40,21 @@ export default function Navbar() {
     <nav className="bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
       <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Left side - Logo */}
           <div className="flex-shrink-0 flex items-center">
-            {/* Mobile menu button - only shown on small screens */}
-            <button 
+            <button
               className="inline-flex items-center justify-center p-2 mr-2 rounded-md text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-700 md:hidden"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Open main menu"
             >
               <FiMenu className="h-6 w-6" />
             </button>
-            
+
             <Link href="/" className="flex items-center space-x-2 hover:opacity-90 transition-opacity">
-              <Image 
-                src="/android-chrome-192x192.png" 
-                alt="Expenso Logo" 
-                width={32} 
-                height={32} 
+              <Image
+                src="/android-chrome-192x192.png"
+                alt="Expenso Logo"
+                width={32}
+                height={32}
                 className="w-8 h-8"
               />
               <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
@@ -66,18 +63,17 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Right side - User Controls */}
           <div className="flex items-center">
             {status === 'unauthenticated' && (
               <div className="hidden md:flex space-x-3">
-                <Link 
-                  href="/auth/signin" 
+                <Link
+                  href="/auth/signin"
                   className="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
                 >
                   {t('common.signIn')}
                 </Link>
-                <Link 
-                  href="/auth/signup" 
+                <Link
+                  href="/auth/signup"
                   className="px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded shadow-sm transition-colors"
                 >
                   {t('common.signUp')}
@@ -87,9 +83,8 @@ export default function Navbar() {
 
             {status === 'authenticated' && (
               <div className="flex items-center space-x-6">
-                {/* Notification Bell */}
                 <div className="relative" ref={notificationRef}>
-                  <button 
+                  <button
                     onClick={() => {
                       setIsNotificationsOpen(!isNotificationsOpen)
                       setIsMenuOpen(false)
@@ -99,7 +94,7 @@ export default function Navbar() {
                   >
                     <FiBell className="h-5 w-5" />
                   </button>
-                  
+
                   {isNotificationsOpen && (
                     <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-md shadow-lg py-1 bg-white dark:bg-gray-700 ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
                       <div className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 border-b border-gray-200 dark:border-gray-600">
@@ -111,10 +106,9 @@ export default function Navbar() {
                     </div>
                   )}
                 </div>
-                
-                {/* User Profile */}
+
                 <div className="relative" ref={menuRef}>
-                  <button 
+                  <button
                     onClick={() => {
                       setIsMenuOpen(!isMenuOpen)
                       setIsNotificationsOpen(false)
@@ -131,14 +125,14 @@ export default function Navbar() {
                   </button>
 
                   {isMenuOpen && (
-                    <div 
+                    <div
                       className="absolute right-0 mt-2 w-52 rounded-md shadow-lg py-1 bg-white dark:bg-gray-700 ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <div className="px-4 py-2 text-sm text-gray-700 dark:text-gray-200 border-b border-gray-200 dark:border-gray-600 sm:hidden">
                         {session.user?.name || session.user?.email}
                       </div>
-                      <button 
+                      <button
                         onClick={() => signOut()}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
                       >
@@ -156,30 +150,29 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu dropdown */}
       {isMobileMenuOpen && (
-        <div 
+        <div
           ref={mobileMenuRef}
           className="md:hidden bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700 z-50"
         >
           <div className="px-2 pt-2 pb-3 space-y-1">
             {status === 'authenticated' ? (
               <>
-                <Link 
-                  href="/dashboard" 
+                <Link
+                  href="/dashboard"
                   className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Dashboard
                 </Link>
-                <Link 
-                  href="/transactions" 
+                <Link
+                  href="/transactions"
                   className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Transactions
                 </Link>
-                <button 
+                <button
                   onClick={() => {
                     signOut();
                     setIsMobileMenuOpen(false);
@@ -191,15 +184,15 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <Link 
-                  href="/auth/signin" 
+                <Link
+                  href="/auth/signin"
                   className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Sign In
                 </Link>
-                <Link 
-                  href="/auth/signup" 
+                <Link
+                  href="/auth/signup"
                   className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >

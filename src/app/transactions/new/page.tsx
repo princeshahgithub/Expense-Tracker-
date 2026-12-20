@@ -6,7 +6,6 @@ import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import type { Category } from '@/types'
 
-// Fallback categories if API fails
 const FALLBACK_CATEGORIES = [
   { id: '1', name: 'Food', type: 'EXPENSE', color: '#F87171' },
   { id: '2', name: 'Transportation', type: 'EXPENSE', color: '#60A5FA' },
@@ -40,20 +39,18 @@ export default function NewTransactionPage() {
     const fetchCategories = async () => {
       try {
         const response = await fetch('/api/categories')
-        
+
         if (!response.ok) {
-          console.error('Failed to fetch categories, status:', response.status)
-          // Use fallback categories
+
           return
         }
-        
+
         const data = await response.json()
         if (Array.isArray(data) && data.length > 0) {
           setCategories(data)
         }
       } catch (error) {
-        console.error('Error fetching categories:', error)
-        // Fallback categories are already set
+
       } finally {
         setIsLoading(false)
       }
@@ -91,7 +88,7 @@ export default function NewTransactionPage() {
     setIsSubmitting(true)
 
     try {
-      // Validate amount is a valid number
+
       if (isNaN(parseFloat(formData.amount)) || parseFloat(formData.amount) <= 0) {
         throw new Error('Please enter a valid amount greater than zero')
       }
@@ -105,49 +102,44 @@ export default function NewTransactionPage() {
           ...formData,
           amount: parseFloat(formData.amount),
         }),
-        credentials: 'include'  // Change to 'include' for better session handling
+        credentials: 'include'
       })
 
       if (!response.ok) {
-        // Attempt to parse error as JSON, fall back to text if it fails
+
         let errorMessage = `Failed to create transaction: ${response.status}`;
-        
+
         try {
           const errorData = await response.json();
-          console.error('API error response:', errorData);
-          
-          // Check if the response has an error message
+
           if (errorData.error) {
             errorMessage = errorData.error;
-            
-            // If there are validation details, add them to the error
+
             if (errorData.details) {
-              const detailMessages = Array.isArray(errorData.details) 
+              const detailMessages = Array.isArray(errorData.details)
                 ? errorData.details.map((d: any) => d.message).join(', ')
                 : JSON.stringify(errorData.details);
-              
+
               errorMessage = `${errorMessage}: ${detailMessages}`;
             }
           }
         } catch (parseError) {
-          // If it's not JSON, get the text instead
+
           const textError = await response.text();
-          console.error('API error text:', textError);
+
           if (textError) {
             errorMessage = textError;
           }
         }
-        
+
         throw new Error(errorMessage);
       }
 
-      // Successfully created transaction - don't use redirects that might lose session
-      // Just use simple router.push
       router.push('/transactions');
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
-      console.error('Transaction creation error:', err)
+
     } finally {
       setIsSubmitting(false)
     }
@@ -208,10 +200,10 @@ export default function NewTransactionPage() {
                 id="type"
                 value={formData.type}
                 onChange={(e) => {
-                  setFormData(prev => ({ 
-                    ...prev, 
+                  setFormData(prev => ({
+                    ...prev,
                     type: e.target.value,
-                    categoryId: '' // Reset category when type changes
+                    categoryId: ''
                   }))
                 }}
                 className="input-field"
