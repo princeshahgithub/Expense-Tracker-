@@ -10,7 +10,7 @@ interface UserSettings {
 }
 
 const defaultSettings: UserSettings = {
-  currency: 'USD',
+  currency: 'INR',
   dateFormat: 'MM/DD/YYYY',
   language: 'en'
 }
@@ -28,7 +28,6 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession()
   const [settings, setSettings] = useState<UserSettings>(defaultSettings)
 
-  // Fetch settings when session is available
   useEffect(() => {
     if (status === 'authenticated' && session?.user) {
       fetchSettings()
@@ -44,7 +43,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       const data = await response.json()
       setSettings(data)
     } catch (error) {
-      console.error('Error fetching settings:', error)
+
     }
   }
 
@@ -65,7 +64,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
       setSettings(updatedSettings)
     } catch (error) {
-      console.error('Error updating settings:', error)
+
       throw error
     }
   }

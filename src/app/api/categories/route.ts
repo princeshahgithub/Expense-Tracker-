@@ -1,19 +1,18 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '../auth/[...nextauth]/route'
+import { authOptions } from '../auth/[...nextauth]/options'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 
 const CategorySchema = z.object({
   name: z.string().min(1, "Name is required"),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color must be a valid hex color"),
-  type: z.enum(['INCOME', 'EXPENSE'], { 
+  type: z.enum(['INCOME', 'EXPENSE'], {
     errorMap: () => ({ message: "Type must be either INCOME or EXPENSE" })
   }),
   icon: z.string().optional(),
 })
 
-// Default categories for new users
 const DEFAULT_CATEGORIES = [
   { name: 'Food', color: '#F87171', type: 'EXPENSE', icon: 'FiShoppingCart' },
   { name: 'Transportation', color: '#60A5FA', type: 'EXPENSE', icon: 'FiTruck' },
@@ -25,22 +24,18 @@ const DEFAULT_CATEGORIES = [
   { name: 'Investment', color: '#FBBF24', type: 'INCOME', icon: 'FiTrendingUp' },
 ];
 
-// Helper function to ensure categories exist for the user
 async function ensureDefaultCategories(userId: string) {
-  // Check if the user already has categories
+
   const existingCategories = await prisma.category.count({
     where: { userId }
   });
 
-  // If the user already has categories, return
   if (existingCategories > 0) {
     return;
   }
 
-  // Create default categories for this user
-  console.log(`Creating default categories for user ${userId}`);
   await Promise.all(
-    DEFAULT_CATEGORIES.map(category => 
+    DEFAULT_CATEGORIES.map(category =>
       prisma.category.create({
         data: {
           name: category.name,
@@ -53,39 +48,35 @@ async function ensureDefaultCategories(userId: string) {
     )
   );
 
-  console.log(`Created ${DEFAULT_CATEGORIES.length} default categories for user ${userId}`);
 }
 
 export async function GET(request: Request) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    
-    // Get user from database
+
     const user = await prisma.user.findUnique({
       where: { email: session.user.email }
     })
-    
+
     if (!user) {
-      console.error('User not found in database')
+
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
-    // Ensure default categories exist
     await ensureDefaultCategories(user.id);
 
-    // Get all categories for this user
     const categories = await prisma.category.findMany({
       where: { userId: user.id },
       orderBy: { name: 'asc' }
     });
-    
+
     return NextResponse.json(categories)
   } catch (error) {
-    console.error('Error in GET /api/categories:', error)
+
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
   }
 }
@@ -93,27 +84,25 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    
-    // Get user from database
+
     const user = await prisma.user.findUnique({
       where: { email: session.user.email }
     })
-    
+
     if (!user) {
-      console.error('User not found in database')
+
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
     const json = await request.json()
-    
+
     try {
       const data = CategorySchema.parse(json)
-      
-      // Check if a category with the same name already exists for this user
+
       const existingCategory = await prisma.category.findFirst({
         where: {
           name: data.name,
@@ -122,13 +111,12 @@ export async function POST(request: Request) {
       });
 
       if (existingCategory) {
-        return NextResponse.json({ 
+        return NextResponse.json({
           error: 'Category already exists',
           message: `A category with the name "${data.name}" already exists`
         }, { status: 400 });
       }
-      
-      // Create the category
+
       const newCategory = await prisma.category.create({
         data: {
           name: data.name,
@@ -138,7 +126,7 @@ export async function POST(request: Request) {
           userId: user.id
         }
       });
-      
+
       return NextResponse.json(newCategory)
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -146,18 +134,17 @@ export async function POST(request: Request) {
           path: e.path.join('.'),
           message: e.message
         }))
-        return NextResponse.json({ 
-          error: 'Validation Error', 
-          details: errorDetails 
+        return NextResponse.json({
+          error: 'Validation Error',
+          details: errorDetails
         }, { status: 400 })
       }
       throw error
     }
   } catch (error) {
-    console.error('Error in POST /api/categories:', error)
-    return NextResponse.json({ 
-      error: 'Internal Server Error',
-      details: error instanceof Error ? error.message : String(error)
+
+    return NextResponse.json({
+      error: 'Internal Server Error'
     }, { status: 500 })
   }
 }
@@ -165,18 +152,17 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    
-    // Get user from database
+
     const user = await prisma.user.findUnique({
       where: { email: session.user.email }
     })
-    
+
     if (!user) {
-      console.error('User not found in database')
+
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
@@ -187,41 +173,38 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Missing category ID' }, { status: 400 })
     }
 
-    // Check if the category exists and belongs to the user
     const category = await prisma.category.findFirst({
       where: {
         id,
         userId: user.id
       }
     });
-    
+
     if (!category) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 })
     }
-    
-    // Check if there are any transactions using this category
+
     const transactionsCount = await prisma.transaction.count({
       where: {
         categoryId: id,
         userId: user.id
       }
     });
-    
+
     if (transactionsCount > 0) {
-      return NextResponse.json({ 
+      return NextResponse.json({
         error: 'Category in use',
         message: `This category is used by ${transactionsCount} transactions and cannot be deleted`
       }, { status: 400 })
     }
-    
-    // Delete the category
+
     await prisma.category.delete({
       where: { id }
     });
-    
+
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('Error in DELETE /api/categories:', error)
+
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
   }
-} 
+}

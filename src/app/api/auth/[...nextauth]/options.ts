@@ -14,66 +14,50 @@ interface SessionInterface extends Session {
   }
 }
 
+const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+const dummyHash = "$2b$10$CwTycUXWue0Thq9StjUM0uJ8.p9pBzQyQyQyQyQyQyQyQyQyQyQyQy"
+
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
+    ...(googleConfigured
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+          }),
+        ]
+      : []),
     CredentialsProvider({
       name: "Credentials",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Missing credentials")
+          throw new Error("Invalid email or password")
         }
-
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            password: true,
-            image: true
-          }
+          where: { email: credentials.email.trim().toLowerCase() },
+          select: { id: true, email: true, name: true, password: true, image: true },
         })
-
-        if (!user || !user.password) {
-          throw new Error("User not found")
-        }
-
         const isPasswordValid = await bcrypt.compare(
           credentials.password,
-          user.password
+          user?.password || dummyHash
         )
-
-        if (!isPasswordValid) {
-          throw new Error("Invalid password")
+        if (!user || !user.password || !isPasswordValid) {
+          throw new Error("Invalid email or password")
         }
-
-        return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          image: user.image
-        }
-      }
-    })
+        return { id: user.id, name: user.name, email: user.email, image: user.image }
+      },
+    }),
   ],
-  session: {
-    strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
-  pages: {
-    signIn: "/auth/signin",
-  },
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  pages: { signIn: "/auth/signin" },
   callbacks: {
-    async session({ session, token }: { session: SessionInterface, token: any }) {
+    async session({ session, token }: { session: SessionInterface; token: any }) {
       if (session.user && token.sub) {
         session.user.id = token.sub
       }
@@ -84,7 +68,7 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id
       }
       return token
-    }
+    },
   },
-  debug: process.env.NODE_ENV === "development",
-} 
+  debug: false,
+}

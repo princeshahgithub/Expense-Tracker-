@@ -4,7 +4,6 @@ import React, { useState } from 'react'
 import { useTranslation } from '@/contexts/TranslationContext'
 import { FiAlertTriangle, FiFileText, FiInfo, FiArrowRight, FiCheck } from 'react-icons/fi'
 
-// Define tax slabs for both regimes
 const OLD_REGIME_SLABS = {
   general: [
     { limit: 250000, rate: 0 },
@@ -34,7 +33,6 @@ const NEW_REGIME_SLABS = [
   { limit: Infinity, rate: 30 }
 ]
 
-// Initial form state
 const initialFormState = {
   income: {
     salary: 0,
@@ -48,29 +46,27 @@ const initialFormState = {
     others: 0
   },
   capitalGains: 0,
-  age: 'general', // general, senior, superSenior
-  regimePreference: 'both' // old, new, both
+  age: 'general',
+  regimePreference: 'both'
 }
 
 export default function ITROverviewPage() {
   const { t } = useTranslation()
   const [formData, setFormData] = useState(initialFormState)
   const [showResults, setShowResults] = useState(false)
-  const [taxResults, setTaxResults] = useState({ old: null, new: null })
+  const [taxResults, setTaxResults] = useState<any>({ old: null, new: null })
 
-  // Handle form input changes
   const handleInputChange = (category: any, field: any, value: any) => {
     const numValue = value === '' ? 0 : Number(value)
     setFormData(prev => ({
       ...prev,
       [category]: {
-        ...prev[category],
+        ...(prev as any)[category],
         [field]: numValue
       }
     }))
   }
 
-  // Handle simple field changes
   const handleSimpleChange = (field: any, value: any) => {
     setFormData(prev => ({
       ...prev,
@@ -78,39 +74,30 @@ export default function ITROverviewPage() {
     }))
   }
 
-  // Calculate tax based on regime and income
   const calculateTax = () => {
-    // Calculate total income
+
     const totalIncome = formData.income.salary + formData.income.business + formData.income.other
 
-    // Calculate total deductions (only applicable for old regime)
-    const totalDeductions = formData.deductions.section80C + formData.deductions.section80D + 
+    const totalDeductions = formData.deductions.section80C + formData.deductions.section80D +
                            formData.deductions.hra + formData.deductions.others
 
-    // Calculate taxable income under old regime
     const oldRegimeTaxableIncome = Math.max(0, totalIncome - totalDeductions)
-    
-    // Calculate taxable income under new regime (limited deductions)
+
     const newRegimeTaxableIncome = totalIncome
 
-    // Calculate tax for old regime
-    const oldRegimeTax = calculateTaxForSlab(oldRegimeTaxableIncome, 
+    const oldRegimeTax = calculateTaxForSlab(oldRegimeTaxableIncome,
                                            formData.age === 'general' ? OLD_REGIME_SLABS.general :
                                            formData.age === 'senior' ? OLD_REGIME_SLABS.senior :
                                            OLD_REGIME_SLABS.superSenior)
 
-    // Calculate tax for new regime
     const newRegimeTax = calculateTaxForSlab(newRegimeTaxableIncome, NEW_REGIME_SLABS)
 
-    // Calculate cess (4% on tax)
     const oldRegimeCess = oldRegimeTax * 0.04
     const newRegimeCess = newRegimeTax * 0.04
 
-    // Calculate total tax payable
     const oldRegimeTotalTax = oldRegimeTax + oldRegimeCess
     const newRegimeTotalTax = newRegimeTax + newRegimeCess
 
-    // Determine if rebate under section 87A is applicable (for taxable income up to 5 lakhs)
     let oldRegimeRebate = 0
     let newRegimeRebate = 0
 
@@ -122,17 +109,14 @@ export default function ITROverviewPage() {
       newRegimeRebate = Math.min(newRegimeTax, 25000)
     }
 
-    // Final tax after rebate
     const oldRegimeFinalTax = Math.max(0, oldRegimeTotalTax - oldRegimeRebate)
     const newRegimeFinalTax = Math.max(0, newRegimeTotalTax - newRegimeRebate)
 
-    // Calculate suggested tax savings
     const maxSection80C = 150000
     const maxSection80D = formData.age === 'general' ? 25000 : 50000
     const potentialSection80CSavings = Math.max(0, maxSection80C - formData.deductions.section80C)
     const potentialSection80DSavings = Math.max(0, maxSection80D - formData.deductions.section80D)
 
-    // Set tax results
     setTaxResults({
       old: {
         taxableIncome: oldRegimeTaxableIncome,
@@ -158,8 +142,7 @@ export default function ITROverviewPage() {
     setShowResults(true)
   }
 
-  // Helper function to calculate tax for a specific slab structure
-  const calculateTaxForSlab = (income, slabs) => {
+  const calculateTaxForSlab = (income: number, slabs: any[]) => {
     let remainingIncome = income
     let tax = 0
 
@@ -167,26 +150,24 @@ export default function ITROverviewPage() {
       const currentSlab = slabs[i]
       const prevLimit = i === 0 ? 0 : slabs[i-1].limit
       const slabAmount = Math.min(remainingIncome, currentSlab.limit - prevLimit)
-      
+
       if (slabAmount <= 0) break
-      
+
       tax += slabAmount * (currentSlab.rate / 100)
       remainingIncome -= slabAmount
-      
+
       if (remainingIncome <= 0) break
     }
 
     return tax
   }
 
-  // Handle form reset
   const resetForm = () => {
     setFormData(initialFormState)
     setShowResults(false)
   }
 
-  // Format currency
-  const formatCurrency = (amount) => {
+  const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
@@ -194,10 +175,9 @@ export default function ITROverviewPage() {
     }).format(amount)
   }
 
-  // Determine better regime
   const determineBetterRegime = () => {
     if (!taxResults.old || !taxResults.new) return null
-    
+
     if (taxResults.old.totalTax < taxResults.new.totalTax) {
       return 'old'
     } else if (taxResults.new.totalTax < taxResults.old.totalTax) {
@@ -234,9 +214,8 @@ export default function ITROverviewPage() {
             <p className="text-gray-600 dark:text-gray-400 mb-6">
               Provide the following information to get an estimate of your income tax liability.
             </p>
-            
+
             <div className="space-y-6">
-              {/* Income Section */}
               <div>
                 <h3 className="text-lg font-medium mb-2">Annual Income</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -244,8 +223,8 @@ export default function ITROverviewPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Salary Income
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={formData.income.salary === 0 ? '' : formData.income.salary}
                       onChange={(e) => handleInputChange('income', 'salary', e.target.value)}
@@ -257,8 +236,8 @@ export default function ITROverviewPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Business Income
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={formData.income.business === 0 ? '' : formData.income.business}
                       onChange={(e) => handleInputChange('income', 'business', e.target.value)}
@@ -270,8 +249,8 @@ export default function ITROverviewPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Other Income
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={formData.income.other === 0 ? '' : formData.income.other}
                       onChange={(e) => handleInputChange('income', 'other', e.target.value)}
@@ -281,8 +260,7 @@ export default function ITROverviewPage() {
                   </div>
                 </div>
               </div>
-              
-              {/* Deductions Section */}
+
               <div>
                 <h3 className="text-lg font-medium mb-2">Eligible Deductions</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -290,8 +268,8 @@ export default function ITROverviewPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Section 80C (max ₹1,50,000)
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={formData.deductions.section80C === 0 ? '' : formData.deductions.section80C}
                       onChange={(e) => handleInputChange('deductions', 'section80C', e.target.value)}
@@ -306,8 +284,8 @@ export default function ITROverviewPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Section 80D (Health Insurance)
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={formData.deductions.section80D === 0 ? '' : formData.deductions.section80D}
                       onChange={(e) => handleInputChange('deductions', 'section80D', e.target.value)}
@@ -322,8 +300,8 @@ export default function ITROverviewPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       HRA Exemption
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={formData.deductions.hra === 0 ? '' : formData.deductions.hra}
                       onChange={(e) => handleInputChange('deductions', 'hra', e.target.value)}
@@ -335,8 +313,8 @@ export default function ITROverviewPage() {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Other Deductions
                     </label>
-                    <input 
-                      type="number" 
+                    <input
+                      type="number"
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       value={formData.deductions.others === 0 ? '' : formData.deductions.others}
                       onChange={(e) => handleInputChange('deductions', 'others', e.target.value)}
@@ -349,15 +327,14 @@ export default function ITROverviewPage() {
                   </div>
                 </div>
               </div>
-              
-              {/* Other Details */}
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Capital Gains (if any)
                   </label>
-                  <input 
-                    type="number" 
+                  <input
+                    type="number"
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                     value={formData.capitalGains === 0 ? '' : formData.capitalGains}
                     onChange={(e) => handleSimpleChange('capitalGains', Number(e.target.value))}
@@ -369,7 +346,7 @@ export default function ITROverviewPage() {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Age Category
                   </label>
-                  <select 
+                  <select
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                     value={formData.age}
                     onChange={(e) => handleSimpleChange('age', e.target.value)}
@@ -384,7 +361,7 @@ export default function ITROverviewPage() {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Tax Regime Preference
                   </label>
-                  <select 
+                  <select
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                     value={formData.regimePreference}
                     onChange={(e) => handleSimpleChange('regimePreference', e.target.value)}
@@ -396,8 +373,7 @@ export default function ITROverviewPage() {
                   </select>
                 </div>
               </div>
-              
-              {/* Calculate Button */}
+
               <div className="flex justify-center mt-8">
                 <button
                   onClick={calculateTax}
@@ -422,49 +398,48 @@ export default function ITROverviewPage() {
                 Recalculate
               </button>
             </div>
-            
+
             {betterRegime && (
               <div className={`mb-6 p-4 rounded-md ${
-                betterRegime === 'old' ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800' : 
+                betterRegime === 'old' ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800' :
                 betterRegime === 'new' ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' :
                 'bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800'
               }`}>
                 <div className="flex items-center">
                   <FiCheck className={`h-5 w-5 mr-2 ${
-                    betterRegime === 'old' ? 'text-blue-600 dark:text-blue-400' : 
+                    betterRegime === 'old' ? 'text-blue-600 dark:text-blue-400' :
                     betterRegime === 'new' ? 'text-green-600 dark:text-green-400' :
                     'text-purple-600 dark:text-purple-400'
                   }`} />
                   <h3 className={`font-medium ${
-                    betterRegime === 'old' ? 'text-blue-800 dark:text-blue-300' : 
+                    betterRegime === 'old' ? 'text-blue-800 dark:text-blue-300' :
                     betterRegime === 'new' ? 'text-green-800 dark:text-green-300' :
                     'text-purple-800 dark:text-purple-300'
                   }`}>
-                    {betterRegime === 'old' ? 'Old Regime is Better for You' : 
+                    {betterRegime === 'old' ? 'Old Regime is Better for You' :
                      betterRegime === 'new' ? 'New Regime is Better for You' :
                      'Both Regimes Result in the Same Tax'}
                   </h3>
                 </div>
                 <p className={`mt-1 text-sm ${
-                  betterRegime === 'old' ? 'text-blue-700 dark:text-blue-400' : 
+                  betterRegime === 'old' ? 'text-blue-700 dark:text-blue-400' :
                   betterRegime === 'new' ? 'text-green-700 dark:text-green-400' :
                   'text-purple-700 dark:text-purple-400'
                 }`}>
-                  {betterRegime === 'old' ? 
-                    `You save ${formatCurrency(taxResults.new.totalTax - taxResults.old.totalTax)} by choosing the Old Tax Regime.` : 
-                   betterRegime === 'new' ? 
+                  {betterRegime === 'old' ?
+                    `You save ${formatCurrency(taxResults.new.totalTax - taxResults.old.totalTax)} by choosing the Old Tax Regime.` :
+                   betterRegime === 'new' ?
                     `You save ${formatCurrency(taxResults.old.totalTax - taxResults.new.totalTax)} by choosing the New Tax Regime.` :
                     'Both regimes result in the same tax liability. You may choose either.'}
                 </p>
               </div>
             )}
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Old Regime Results */}
               {(formData.regimePreference === 'old' || formData.regimePreference === 'both') && taxResults.old && (
                 <div className="bg-gray-50 dark:bg-gray-700/50 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
                   <h3 className="text-lg font-medium mb-4">Old Tax Regime</h3>
-                  
+
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-gray-600 dark:text-gray-400">Total Income:</span>
@@ -500,8 +475,7 @@ export default function ITROverviewPage() {
                         {formatCurrency(taxResults.old.totalTax)}
                       </span>
                     </div>
-                    
-                    {/* Tax saving suggestions */}
+
                     {taxResults.old.potentialSavings.section80C > 0 || taxResults.old.potentialSavings.section80D > 0 ? (
                       <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md">
                         <h4 className="text-sm font-medium text-blue-800 dark:text-blue-300 mb-2">Tax Saving Suggestions</h4>
@@ -524,12 +498,11 @@ export default function ITROverviewPage() {
                   </div>
                 </div>
               )}
-              
-              {/* New Regime Results */}
+
               {(formData.regimePreference === 'new' || formData.regimePreference === 'both') && taxResults.new && (
                 <div className="bg-gray-50 dark:bg-gray-700/50 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
                   <h3 className="text-lg font-medium mb-4">New Tax Regime</h3>
-                  
+
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-gray-600 dark:text-gray-400">Total Income:</span>
@@ -565,7 +538,7 @@ export default function ITROverviewPage() {
                         {formatCurrency(taxResults.new.totalTax)}
                       </span>
                     </div>
-                    
+
                     <div className="mt-4 p-3 bg-gray-100 dark:bg-gray-600/50 rounded-md">
                       <h4 className="text-sm font-medium text-gray-800 dark:text-gray-300 mb-1">New Regime Features</h4>
                       <ul className="space-y-1 text-xs text-gray-700 dark:text-gray-400">

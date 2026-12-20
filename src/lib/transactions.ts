@@ -1,23 +1,45 @@
 import { prisma } from './prisma';
 import { Transaction, Prisma } from '@prisma/client';
 import { z } from 'zod';
+import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES, parseAmount } from './money';
 
-// Validation schema for transactions
 export const TransactionSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  amount: z.number().positive("Amount must be positive"),
-  type: z.enum(['INCOME', 'EXPENSE'], { 
+  title: z.string().trim().min(1, "Title is required").max(120),
+  amount: z.union([z.number(), z.string()]).transform((value, ctx) => {
+    const parsed = parseAmount(value)
+    if (parsed === null) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Amount must be a positive value with at most two decimal places" })
+      return z.NEVER
+    }
+    return parsed
+  }),
+  type: z.enum(['INCOME', 'EXPENSE'], {
     errorMap: () => ({ message: "Type must be either INCOME or EXPENSE" })
   }),
-  date: z.string().transform(str => new Date(str)),
+  date: z.string().transform((str, ctx) => {
+    const date = new Date(str)
+    if (Number.isNaN(date.getTime())) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Date is invalid" })
+      return z.NEVER
+    }
+    return date
+  }),
   categoryId: z.string().min(1, "Category is required"),
-  notes: z.string().optional(),
-  currency: z.string().default('INR'),
+  notes: z.string().max(500).nullable().optional(),
+  currency: z.enum(SUPPORTED_CURRENCIES).default(DEFAULT_CURRENCY),
   isRecurring: z.boolean().default(false),
-  frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']).optional(),
-  nextDueDate: z.string().optional().transform(str => str ? new Date(str) : undefined),
+  frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']).nullable().optional(),
+  nextDueDate: z.string().nullable().optional().transform((str, ctx) => {
+    if (!str) return undefined
+    const date = new Date(str)
+    if (Number.isNaN(date.getTime())) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Next due date is invalid" })
+      return z.NEVER
+    }
+    return date
+  }),
   userId: z.string()
-});
+}).strict();
 
 export type TransactionInput = z.infer<typeof TransactionSchema>;
 
@@ -30,86 +52,72 @@ interface GetTransactionsOptions {
 
 export async function deleteTransaction(id: string, userId: string): Promise<Transaction | null> {
   try {
-    // First check if transaction exists and belongs to user
+
     const transaction = await prisma.transaction.findFirst({
-      where: { 
+      where: {
         id,
-        userId 
+        userId
       }
     });
 
     if (!transaction) {
-      console.log(`Transaction ${id} not found or does not belong to user ${userId}`);
+
       return null;
     }
 
     const deletedTransaction = await prisma.transaction.delete({
       where: { id }
     });
-    
-    console.log(`Successfully deleted transaction ${id} for user ${userId}`);
+
     return deletedTransaction;
   } catch (error) {
-    console.error('Error deleting transaction:', error);
+
     return null;
   }
 }
 
 export async function getTransactions(options: GetTransactionsOptions): Promise<Transaction[]> {
   try {
-    console.log('Getting transactions with options:', options)
+
     const { userId, startDate, endDate, categoryId } = options;
 
-    // Build where clause
     const where: any = { userId };
-    
+
     if (startDate && endDate) {
       where.date = {
         gte: startDate,
         lte: endDate
       };
     }
-    
+
     if (categoryId) {
       where.categoryId = categoryId;
     }
 
-    console.log('Prisma where clause:', where)
     const transactions = await prisma.transaction.findMany({
       where,
       orderBy: { date: 'desc' },
       include: {
-        category: true // Include category details in the response
+        category: true
       }
     });
 
-    console.log(`Retrieved ${transactions.length} transactions for user ${userId}`);
     return transactions;
   } catch (error) {
-    console.error('Error fetching transactions:', error);
-    throw error; // Re-throw to handle in the API route
+
+    throw error;
   }
 }
 
 export async function saveTransaction(data: TransactionInput): Promise<Transaction | null> {
   try {
-    console.log('Starting transaction save with data:', {
-      ...data,
-      userId: '[REDACTED]'
-    });
 
-    // Ensure userId is present
     if (!data.userId) {
       throw new Error('User ID is required');
     }
 
-    // Validate input data
-    console.log('Validating transaction data...');
     const validatedData = TransactionSchema.parse(data);
-    console.log('Data validation successful');
 
-    // Check if category exists and belongs to user
-    console.log(`Checking if category ${validatedData.categoryId} exists for user ${validatedData.userId}`);
     const category = await prisma.category.findFirst({
       where: {
         id: validatedData.categoryId,
@@ -121,9 +129,6 @@ export async function saveTransaction(data: TransactionInput): Promise<Transacti
       throw new Error(`Category ${validatedData.categoryId} not found for user ${validatedData.userId}`);
     }
 
-    console.log('Category found:', category.name);
-
-    // Create transaction data object
     const transactionData: Prisma.TransactionCreateInput = {
       title: validatedData.title,
       amount: validatedData.amount,
@@ -142,12 +147,6 @@ export async function saveTransaction(data: TransactionInput): Promise<Transacti
       }
     };
 
-    console.log('Creating transaction with data:', {
-      ...transactionData,
-      user: '[REDACTED]'
-    });
-
-    // Create the transaction
     const transaction = await prisma.transaction.create({
       data: transactionData,
       include: {
@@ -155,28 +154,17 @@ export async function saveTransaction(data: TransactionInput): Promise<Transacti
       }
     });
 
-    console.log('Transaction created successfully:', {
-      id: transaction.id,
-      title: transaction.title,
-      amount: transaction.amount,
-      type: transaction.type
-    });
-
     return transaction;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      console.error('Prisma error:', {
-        code: error.code,
-        message: error.message,
-        meta: error.meta
-      });
+
       throw new Error(`Database error: ${error.message}`);
     }
     if (error instanceof z.ZodError) {
-      console.error('Validation error:', JSON.stringify(error.errors, null, 2));
+
       throw error;
     }
-    console.error('Unknown error:', error);
+
     throw error;
   }
 }
@@ -194,13 +182,13 @@ export async function getTransactionById(id: string, userId: string): Promise<Tr
     });
 
     if (!transaction) {
-      console.log(`Transaction ${id} not found for user ${userId}`);
+
       return null;
     }
 
     return transaction;
   } catch (error) {
-    console.error('Error fetching transaction by ID:', error);
+
     return null;
   }
 } 
